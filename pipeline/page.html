@@ -1,0 +1,772 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.bi{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.bi .num{font-variant-numeric:tabular-nums}
+.bi-head h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-xs)}
+.bi-lede{margin:0;max-width:90ch;font-size:var(--cds-font-size-body);line-height:1.5}
+.bi-lede b{font-weight:var(--cds-font-weight-medium)}
+.bi-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.bi-hero{position:relative;overflow:hidden;background:var(--color-fg);color:var(--color-bg);border-radius:var(--cds-radius);padding:30px 32px 26px 38px}
+.bi-hero h1{color:inherit;font-family:var(--font-anthropic-sans);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:0 0 10px}
+.bi-hero .bi-lede{color:inherit;opacity:.92;font-size:16px}
+.bi-hero .bi-lede b{color:inherit;opacity:1;font-weight:700}
+.bi-hero-bar{position:absolute;left:0;top:0;bottom:0;width:8px}
+.bi-eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:8px}
+.bi-hero-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.bi-hero-meta span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:3px 10px;opacity:.7}
+.bi h2{font-weight:800;letter-spacing:-.01em}
+.bi-kpis .bi-kpi .v{font-size:clamp(20px,1.8vw,25px)}
+.bi .bi-kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.bi-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.bi-filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md) var(--cds-gap-lg);align-items:flex-end}
+.bi-fg{display:flex;flex-direction:column;gap:var(--cds-gap-xs);min-width:0}
+.bi-fg>span{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.bi-chips{display:flex;flex-wrap:wrap;gap:6px}
+.bi-chip{font:inherit;font-size:var(--cds-font-size-caption);border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg-muted);border-radius:999px;padding:5px 12px;cursor:pointer}
+.bi-chip[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.bi-date{font:inherit;font-size:var(--cds-font-size-caption);border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);border-radius:var(--cds-radius);padding:5px 8px}
+.bi-reset{font:inherit;font-size:var(--cds-font-size-caption);background:none;border:0;color:var(--color-fg-muted);text-decoration:underline;cursor:pointer;padding:6px 0}
+.bi-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--cds-gap-md)}
+.bi-kpi .k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.bi-kpi .v{font-family:var(--font-anthropic-serif);font-weight:800;letter-spacing:-.02em;font-size:var(--cds-font-size-title);margin:4px 0 2px;line-height:1.15;white-space:nowrap}
+.bi-kpi .d{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);min-height:1.3em}
+.bi-kpi.main{border-top:3px solid var(--color-fg)}
+#kpi-ctr .v{white-space:normal;font-size:22px}
+.bi-good{color:var(--color-ok)}.bi-bad{color:var(--color-bad)}
+.bi-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-lg)}
+.bi h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.bi .bi-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md)}
+.bi-rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.bi-rank li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 12px;border-radius:var(--cds-radius);border-left:4px solid}
+.bi-best li{border-color:var(--color-ok);background:color-mix(in srgb,var(--color-ok) 9%,transparent)}
+.bi-worst li{border-color:var(--color-bad);background:color-mix(in srgb,var(--color-bad) 9%,transparent)}
+:root{color-scheme:light}
+.bi-rank li.bi-rk-note{display:block;border-left:0;padding:0 2px;background:none;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.bi-rank .pos{font-family:var(--font-anthropic-serif);font-weight:800;font-size:var(--cds-font-size-heading)}
+.bi-rank .nm{font-weight:var(--cds-font-weight-medium);overflow-wrap:anywhere}
+.bi-rank .meta{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:2px}
+.bi-rank .met{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--cds-font-size-caption);margin-top:4px}
+.bi-rank .met b{font-weight:var(--cds-font-weight-medium)}
+.bi-crs-h{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--color-fg-muted);margin-top:10px}
+.bi-crs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;margin-top:4px}
+.bi-crs.none{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.bi-cr{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:8px;padding:7px 9px;font-size:12px;min-width:0;line-height:1.35}
+.bi-cr .crn{font-weight:var(--cds-font-weight-medium);overflow-wrap:anywhere}
+.bi-cr .crt{color:var(--color-fg-muted);font-style:italic;margin-top:2px;overflow-wrap:anywhere}
+.bi-cr .crm{margin-top:3px}
+.bi-cr .crl{display:inline-block;margin-top:4px;color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.bi-cr .cre{color:var(--color-fg-muted);font-size:11px}
+.bi-tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.bi-tag.Melhor{background:var(--color-ok);color:#fff}.bi-tag.Pior{background:var(--color-bad);color:#fff}
+.bi-tag.Intermediária{background:var(--color-border-line);color:var(--color-fg)}
+.bi-tag.other{background:transparent;border:1px dashed var(--color-border-line);color:var(--color-fg-muted)}
+.bi-chart{position:relative;width:100%;min-height:340px}
+.bi-chart.sm{min-height:200px}
+.bi-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.bi-chart text{font-size:11px;fill:var(--cds-text-secondary);font-family:var(--font-anthropic-sans)}
+.bi-chart .axis path,.bi-chart .axis line{stroke:var(--cds-chart-axis)}
+.bi-chart .grid line{stroke:var(--cds-chart-grid)}
+.bi-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:12px;line-height:1.4;max-width:260px;opacity:0;z-index:2}
+.bi-tip b{font-weight:var(--cds-font-weight-medium)}
+.bi-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
+.bi-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.bi-ins{list-style:none;margin:0;padding:0;min-height:120px}
+.bi-ins li{padding:10px 0 10px 16px;border-top:1px solid var(--color-border-line);position:relative;line-height:1.5}
+.bi-ins li:first-child{border-top:0}
+.bi-ins li::before{content:"";position:absolute;left:0;top:17px;width:7px;height:7px;border-radius:50%;background:var(--color-fg-muted)}
+.bi-ins li.g::before{background:var(--color-ok)}.bi-ins li.r::before{background:var(--color-bad)}.bi-ins li.w::before{background:var(--color-warn)}
+.bi-ins b{font-weight:var(--cds-font-weight-medium)}
+.bi-tw{overflow-x:auto}
+.bi table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption)}
+.bi th,.bi td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--color-border-line)}
+.bi th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted)}
+.bi th:first-child,.bi td:first-child,.bi td.l,.bi th.l{text-align:left}
+.bi th.sort{cursor:pointer;user-select:none}.bi th.sort:hover{color:var(--color-fg)}
+.bi th[aria-sort="descending"]::after{content:" ↓"}.bi th[aria-sort="ascending"]::after{content:" ↑"}
+.bi td.cn{max-width:300px;overflow:hidden;text-overflow:ellipsis}
+.bi tr.Melhor td:first-child{box-shadow:inset 4px 0 0 var(--color-ok)}
+.bi tr.Pior td:first-child{box-shadow:inset 4px 0 0 var(--color-bad)}
+.bi .bar{display:inline-block;height:6px;border-radius:3px;background:var(--color-fg-muted);opacity:.45;vertical-align:middle;margin-left:6px}
+.bi-show{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--cds-gap-sm)}
+.bi details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.bi details li{margin:6px 0;line-height:1.5}
+.bi-skel{min-height:1em}
+.bi-sec{display:flex;flex-direction:column;gap:var(--cds-gap-lg);border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-lg)}
+.bi .bi-sec-t{font-size:26px;margin:0 0 4px}
+.bi-eyebrow-dark{color:var(--color-fg-muted);opacity:1}
+.bi .bi-kpis-sm{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.bi-sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bi-mix{display:flex;height:12px;border-radius:999px;overflow:hidden;min-width:140px;background:var(--color-border-line)}
+.bi-mix span{display:block;height:100%}
+.bi-mix.empty{background:none;color:var(--color-fg-muted);font-size:11px;height:auto}
+.bi-mix-cap{font-size:12px;color:var(--color-fg-muted);margin-top:3px;white-space:normal}
+.bi td.w-mix{width:38%;min-width:170px;white-space:normal}
+.bi-scroll{max-height:560px;overflow:auto}
+.bi-sumrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:4px 0 14px}
+.bi-sum{background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:12px;padding:10px 12px;min-width:0}
+.bi-sum .k{font-size:11px;color:var(--color-fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bi-sum .v{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
+.bi-sum .d{font-size:11px;color:var(--color-fg-muted)}
+.bi-mixtbl td.top{font-weight:800;color:var(--color-fg)}
+.bi-mixtbl td.zero{color:var(--color-fg-muted)}
+.bi-mixtbl th .bi-sw{margin-right:4px}
+.bi-plan{margin-top:4px;max-width:520px}
+.bi-plan.none{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.bi-plan-n{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;margin-top:3px}
+.bi-plan-n b{font-weight:400}
+.bi-plan-n strong,.bi-mix-cap strong{font-weight:700;color:var(--color-fg)}
+.bi-mix-cap .it{white-space:nowrap}
+.bi-mix-cap i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
+.bi-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:10px 0 0;line-height:1.5}
+
+</style>
+
+<div class="bi">
+  <header class="bi-head bi-hero" id="topo">
+    <span class="bi-hero-bar" data-draw="accent"></span>
+    <div class="bi-eyebrow">Âncora Consórcios · Marketing Digital</div>
+    <h1>Performance de Campanhas</h1>
+    <p class="bi-lede" id="resumo">No período selecionado, <b data-draw="kpi" data-source="kpis" data-field="investimento" data-row="0" data-fmt="brl" class="dash-skeleton">—</b> investidos geraram <b data-draw="kpi" data-source="kpis" data-field="leads" data-row="0" data-fmt="int" class="dash-skeleton">—</b> leads no CRM e <b data-draw="kpi" data-source="kpis" data-field="vendas_total" data-row="0" data-fmt="int" class="dash-skeleton">—</b> vendas atribuídas. Melhor campanha: <b data-draw="txt" data-source="destaques" data-field="melhor_campanha" data-row="0" class="dash-skeleton">—</b>. Pior: <b data-draw="txt" data-source="destaques" data-field="pior_campanha" data-row="0" class="dash-skeleton">—</b>.</p>
+    <div class="bi-hero-meta"><span>Google Ads</span><span>Meta Ads</span><span>TikTok Ads</span><span>Leads e vendas SWR</span><span>Planos Newcon</span></div>
+  </header>
+
+  <section class="bi-card bi-filters" id="filtros" aria-label="Filtros">
+    <div class="bi-fg">
+      <span>Período</span>
+      <div class="bi-chips" id="presets">
+        <button class="bi-chip" data-preset="comum" aria-pressed="false" title="Toda a base: de 01/09 a 04/12">01/09 a 04/12</button>
+        <button class="bi-chip" data-preset="set" aria-pressed="false">Setembro</button>
+        <button class="bi-chip" data-preset="out" aria-pressed="false">Outubro</button>
+        <button class="bi-chip" data-preset="nov" aria-pressed="false">Novembro</button>
+      </div>
+    </div>
+    <div class="bi-fg">
+      <span>De / até</span>
+      <div class="bi-chips">
+        <input type="date" class="bi-date" id="f-inicio" min="2026-09-01" max="2026-12-04" aria-label="Data inicial">
+        <input type="date" class="bi-date" id="f-fim" min="2026-09-01" max="2026-12-04" aria-label="Data final">
+      </div>
+    </div>
+    <div class="bi-fg">
+      <span>Plataforma</span>
+      <div class="bi-chips" id="plats">
+        <button class="bi-chip" data-plat="Google" aria-pressed="true">Google</button>
+        <button class="bi-chip" data-plat="Meta" aria-pressed="true">Meta</button>
+        <button class="bi-chip" data-plat="TikTok" aria-pressed="true">TikTok</button>
+        <button class="bi-chip" data-plat="Orgânicos" aria-pressed="false" title="Leads e vendas sem origem de mídia paga (WhatsApp, site, manual)">Orgânicos</button>
+      </div>
+    </div>
+    <div class="bi-fg">
+      <span>Marca</span>
+      <select class="dash-select" data-draw="marca-select" data-source="fatos" aria-label="Marca"></select>
+    </div>
+    <button class="bi-reset" id="f-reset">Limpar filtros</button>
+  </section>
+
+  <section class="bi-kpis" id="kpis" aria-label="Indicadores gerais">
+    <div class="bi-card bi-kpi main" id="kpi-invest"><div class="k">Investimento</div><div class="v num dash-skeleton" data-draw="kpi" data-source="kpis" data-field="investimento" data-row="0" data-fmt="brlshort">—</div><div class="d" data-draw="delta" data-delta="delta_investimento" data-good="neutral"></div></div>
+    <div class="bi-card bi-kpi main" id="kpi-leads"><div class="k">Leads (CRM SWR)</div><div class="v num dash-skeleton" data-draw="kpi" data-source="kpis" data-field="leads" data-row="0" data-fmt="int">—</div><div class="d" data-draw="delta" data-delta="delta_leads" data-good="up"></div></div>
+    <div class="bi-card bi-kpi main" id="kpi-cpl"><div class="k">CPL · custo por lead</div><div class="v num dash-skeleton" data-draw="kpi" data-source="kpis" data-field="cpl" data-row="0" data-fmt="brl2">—</div><div class="d" data-draw="delta" data-delta="delta_cpl" data-good="down"></div></div>
+    <div class="bi-card bi-kpi main" id="kpi-vendas"><div class="k">Vendas atribuídas</div><div class="v num dash-skeleton" data-draw="kpi" data-source="kpis" data-field="vendas_total" data-row="0" data-fmt="int">—</div><div class="d" data-draw="delta" data-delta="delta_vendas" data-good="up"></div></div>
+    <div class="bi-card bi-kpi main" id="kpi-cac"><div class="k">Custo por venda</div><div class="v num dash-skeleton" data-draw="kpi" data-source="kpis" data-field="custo_venda" data-row="0" data-fmt="brl0">—</div><div class="d" data-draw="delta" data-delta="delta_custo_venda" data-good="down"></div></div>
+    <div class="bi-card bi-kpi main" id="kpi-conv"><div class="k">Conversão lead → venda</div><div class="v num dash-skeleton" data-draw="kpi" data-source="kpis" data-field="conv_lead_venda" data-row="0" data-fmt="pct2">—</div><div class="d" data-draw="delta" data-delta="delta_conv" data-good="up"></div></div>
+    <div class="bi-card bi-kpi" id="kpi-credito"><div class="k">Crédito vendido (atribuído)</div><div class="v num dash-skeleton" data-draw="kpi" data-source="kpis" data-field="credito" data-row="0" data-fmt="brlshort">—</div><div class="d">soma do valor do bem</div></div>
+    <div class="bi-card bi-kpi" id="kpi-ctr"><div class="k">CTR · CPC</div><div class="v num"><span data-draw="kpi" data-source="kpis" data-field="ctr" data-row="0" data-fmt="pct2" class="dash-skeleton">—</span> · <span data-draw="kpi" data-source="kpis" data-field="cpc" data-row="0" data-fmt="brl2" class="dash-skeleton">—</span></div><div class="d"><span data-draw="kpi" data-source="kpis" data-field="cliques" data-row="0" data-fmt="short">—</span> cliques</div></div>
+    <div class="bi-card bi-kpi" id="kpi-norastreio"><div class="k">Investimento sem lead rastreado</div><div class="v num bi-bad dash-skeleton" data-draw="kpi" data-source="kpis" data-field="invest_sem_rastreio" data-row="0" data-fmt="brlshort">—</div><div class="d"><span data-draw="kpi" data-source="kpis" data-field="pct_sem_rastreio" data-row="0" data-fmt="pct1">—</span> do investimento</div></div>
+  </section>
+  <p class="bi-muted" data-draw="delta-nota" data-source="kpis"></p>
+
+  <section class="bi-grid2" id="destaques">
+    <div class="bi-card" id="melhores">
+      <h2>Melhores campanhas</h2>
+      <p class="bi-sub">Menor custo por lead e por venda combinados · investimento ≥ R$ 1 mil e ≥ 30 leads</p>
+      <ol class="bi-rank bi-best" data-draw="top" data-source="ranking criativos_top planos_por_campanha"></ol>
+    </div>
+    <div class="bi-card" id="piores">
+      <h2>Piores campanhas</h2>
+      <p class="bi-sub">Maior custo por lead e por venda combinados, mesmo critério</p>
+      <ol class="bi-rank bi-worst" data-draw="bottom" data-source="ranking criativos_top planos_por_campanha"></ol>
+    </div>
+  </section>
+
+  <section class="bi-grid2" id="analise">
+    <div class="bi-card" id="comparacao">
+      <h2>Comparação entre campanhas</h2>
+      <p class="bi-sub">Cada bolha é uma campanha ranqueada · mais à esquerda = lead mais barato · mais alto = mais vendas por lead · tamanho = investimento</p>
+      <div class="bi-legend"><span><i style="background:var(--color-ok)"></i>Melhores</span><span><i style="background:var(--color-bad)"></i>Piores</span><span><i style="background:var(--cds-chart-muted)"></i>Intermediárias</span></div>
+      <div class="bi-chart" data-draw="bubble" data-source="ranking"></div>
+    </div>
+    <div class="bi-card" id="insights">
+      <h2>Principais insights e conclusões</h2>
+      <p class="bi-sub">Atualizam conforme os filtros</p>
+      <ul class="bi-ins" data-draw="insights" data-source="destaques"></ul>
+    </div>
+  </section>
+
+  <section class="bi-grid2" id="cortes">
+    <div class="bi-card" id="por-plataforma">
+      <h2>Por plataforma</h2>
+      <p class="bi-sub">Verde = mais eficiente em custo por venda; vermelho = menos eficiente</p>
+      <div class="bi-tw"><table data-source="por_plataforma" data-row-key="plataforma">
+        <thead><tr><th class="l" data-field="plataforma">Plataforma</th><th data-field="investimento">Investimento</th><th data-field="leads">Leads</th><th data-field="cpl">CPL</th><th data-field="vendas">Vendas</th><th data-field="custo_venda">Custo/venda</th><th data-field="conv">Conv.</th></tr></thead>
+        <tbody data-draw="tab-plat"></tbody></table></div>
+    </div>
+    <div class="bi-card" id="por-marca">
+      <h2>Por marca</h2>
+      <p class="bi-sub">Ordenado por investimento · barra = participação no investimento</p>
+      <div class="bi-tw"><table data-source="por_marca" data-row-key="marca">
+        <thead><tr><th class="l" data-field="marca">Marca</th><th data-field="investimento">Investimento</th><th data-field="leads">Leads</th><th data-field="cpl">CPL</th><th data-field="vendas">Vendas</th><th data-field="custo_venda">Custo/venda</th></tr></thead>
+        <tbody data-draw="tab-marca"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="bi-grid2" id="evolucao">
+    <div class="bi-card" id="ev-invest">
+      <h2>Investimento por semana</h2>
+      <p class="bi-sub">Semanas iniciando na segunda-feira</p>
+      <div class="bi-chart sm" data-draw="wk-invest" data-source="semanal"></div>
+    </div>
+    <div class="bi-card" id="ev-cpl">
+      <h2>CPL e custo por venda por semana</h2>
+      <div class="bi-legend"><span><i data-draw="leg-a"></i>CPL</span><span><i data-draw="leg-b"></i>Custo por venda (eixo direito)</span></div>
+      <div class="bi-chart sm" data-draw="wk-cpl" data-source="semanal"></div>
+    </div>
+  </section>
+
+  <section class="bi-sec" id="planos">
+    <div class="bi-sec-h">
+      <div class="bi-eyebrow bi-eyebrow-dark">Conversão comercial</div>
+      <h2 class="bi-sec-t">Planos vendidos e atuação do time</h2>
+      <p class="bi-sub">Vendas atribuídas aos leads de mídia, pelo plano registrado no Newcon (NM_Plano_Venda) e por quem atendeu e fechou. Segue os filtros do topo.</p>
+    </div>
+    <div class="bi-kpis bi-kpis-sm" id="planos-kpis">
+      <div class="bi-card bi-kpi" id="pk-vendas"><div class="k">Vendas com plano</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_kpis" data-field="vendas" data-row="0" data-fmt="int">—</div><div class="d">ticket médio <span data-draw="kpi" data-source="planos_kpis" data-field="ticket" data-row="0" data-fmt="brlshort">—</span></div></div>
+      <div class="bi-card bi-kpi" id="pk-50"><div class="k"><i class="bi-sw" data-draw="sw" data-i="0"></i>Meia parcela (50%)</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_kpis" data-field="pct_50" data-row="0" data-fmt="pct1">—</div><div class="d">das vendas</div></div>
+      <div class="bi-card bi-kpi" id="pk-70"><div class="k"><i class="bi-sw" data-draw="sw" data-i="1"></i>Fácil (70%)</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_kpis" data-field="pct_70" data-row="0" data-fmt="pct1">—</div><div class="d">das vendas</div></div>
+      <div class="bi-card bi-kpi" id="pk-100"><div class="k"><i class="bi-sw" data-draw="sw" data-i="2"></i>Normal (100%)</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_kpis" data-field="pct_normal" data-row="0" data-fmt="pct1">—</div><div class="d">das vendas</div></div>
+      <div class="bi-card bi-kpi" id="pk-promo"><div class="k">Versão promocional</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_kpis" data-field="pct_promo" data-row="0" data-fmt="pct1">—</div><div class="d">das vendas, em qualquer plano</div></div>
+    </div>
+
+    <div class="bi-card" id="mix-campanha">
+      <h2>Campanhas que mais trazem vendas, por plano</h2>
+      <p class="bi-sub">As 12 campanhas com mais cotas vendidas no recorte, com a quantidade vendida em cada grupo de plano</p>
+      <div class="bi-sumrow" id="mixcamp-resumo">
+        <div class="bi-sum"><div class="k">Leads</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_campanha_resumo" data-field="leads" data-row="0" data-fmt="int">—</div><div class="d">nas 12 campanhas</div></div>
+        <div class="bi-sum"><div class="k">Cotas vendidas</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_campanha_resumo" data-field="vendas" data-row="0" data-fmt="int">—</div><div class="d"><span data-draw="kpi" data-source="planos_campanha_resumo" data-field="pct_total" data-row="0" data-fmt="pct1">—</span> das vendas atribuídas</div></div>
+        <div class="bi-sum"><div class="k">Conversão</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_campanha_resumo" data-field="conv" data-row="0" data-fmt="pct2">—</div><div class="d">lead → cota vendida</div></div>
+        <div class="bi-sum"><div class="k"><i class="bi-sw" data-draw="sw" data-i="0"></i>Meia parcela (50%)</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_campanha_resumo" data-field="n_50" data-row="0" data-fmt="int">—</div><div class="d"><span data-draw="kpi" data-source="planos_campanha_resumo" data-field="pct_50" data-row="0" data-fmt="pct1">—</span> das cotas</div></div>
+        <div class="bi-sum"><div class="k"><i class="bi-sw" data-draw="sw" data-i="1"></i>Fácil (70%)</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_campanha_resumo" data-field="n_70" data-row="0" data-fmt="int">—</div><div class="d"><span data-draw="kpi" data-source="planos_campanha_resumo" data-field="pct_70" data-row="0" data-fmt="pct1">—</span> das cotas</div></div>
+        <div class="bi-sum"><div class="k"><i class="bi-sw" data-draw="sw" data-i="2"></i>Normal (100%)</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_campanha_resumo" data-field="n_normal" data-row="0" data-fmt="int">—</div><div class="d"><span data-draw="kpi" data-source="planos_campanha_resumo" data-field="pct_normal" data-row="0" data-fmt="pct1">—</span> das cotas</div></div>
+        <div class="bi-sum"><div class="k"><i class="bi-sw" data-draw="sw" data-i="3"></i>Acelera Aí e outros</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_campanha_resumo" data-field="n_outros_ac" data-row="0" data-fmt="int">—</div><div class="d"><span data-draw="kpi" data-source="planos_campanha_resumo" data-field="pct_outros_ac" data-row="0" data-fmt="pct1">—</span> das cotas</div></div>
+        <div class="bi-sum"><div class="k">Ticket médio</div><div class="v num dash-skeleton" data-draw="kpi" data-source="planos_campanha_resumo" data-field="ticket" data-row="0" data-fmt="brlshort">—</div><div class="d">crédito por cota</div></div>
+      </div>
+      <div class="bi-legend"><span><i data-draw="sw" data-i="0"></i>Meia parcela (50%)</span><span><i data-draw="sw" data-i="1"></i>Fácil (70%)</span><span><i data-draw="sw" data-i="2"></i>Normal (100%)</span><span><i data-draw="sw" data-i="3"></i>Acelera Aí</span><span><i style="background:var(--cds-chart-muted)"></i>Outros</span><span>Números = cotas vendidas · em negrito, o plano que mais vendeu na campanha</span></div>
+      <div class="bi-tw"><table class="bi-mixtbl" data-source="planos_campanha" data-row-key="campanha">
+        <thead><tr><th class="l" data-field="campanha">Campanha</th><th data-field="leads">Leads</th><th data-field="vendas">Cotas</th><th data-field="conv">Conv.</th><th data-field="n_50"><i class="bi-sw" data-draw="sw" data-i="0"></i>Meia</th><th data-field="n_70"><i class="bi-sw" data-draw="sw" data-i="1"></i>Fácil 70%</th><th data-field="n_normal"><i class="bi-sw" data-draw="sw" data-i="2"></i>Normal</th><th data-field="n_outros_ac"><i class="bi-sw" data-draw="sw" data-i="3"></i>Acelera/outros</th><th class="l" data-field="pct_50">Distribuição</th><th data-field="ticket">Ticket</th></tr></thead>
+        <tbody data-draw="tab-mixcamp"></tbody></table></div>
+    </div>
+
+    <div class="bi-card" id="atendentes">
+      <h2>Atuação dos atendentes no CRM</h2>
+      <p class="bi-sub">Atendente responsável pelo lead no SWR · conversão = vendas registradas no SWR ÷ leads recebidos · mix de planos pelo Newcon · ranking entre atendentes ativos com ≥ 150 leads no recorte: 5 melhores em verde, 5 piores em vermelho</p>
+      <div class="bi-tw bi-scroll"><table data-source="atendentes" data-row-key="atendente">
+        <thead><tr><th class="l" data-field="atendente">Atendente</th><th class="l" data-field="classe">Classificação</th><th data-field="leads">Leads</th><th data-field="vendas">Vendas</th><th data-field="conv">Conversão</th><th data-field="ticket">Ticket</th><th class="l" data-field="pct_50">Mix de planos</th><th data-field="pct_normal">% Normal</th></tr></thead>
+        <tbody data-draw="tab-atend"></tbody></table></div>
+      <p class="bi-muted" data-draw="atend-nota" data-source="atendentes_resumo"></p>
+    </div>
+
+    <div>
+      <div class="bi-card" id="criativos-publico">
+        <h2>Criativos que trouxeram mais público</h2>
+        <p class="bi-sub">10 criativos Meta e TikTok com mais cliques no recorte · planos vendidos = cotas da campanha do criativo, pois o CRM não registra o criativo de cada lead</p>
+        <div class="bi-tw"><table data-source="criativos_publico" data-row-key="id">
+          <thead><tr><th class="l" data-field="criativo">Criativo</th><th data-field="cliques">Cliques</th><th data-field="ctr">CTR</th><th data-field="investimento">Invest.</th><th class="l" data-field="oferta">Oferta no texto</th><th class="l">Planos vendidos na campanha</th></tr></thead>
+          <tbody data-draw="tab-crpub"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bi-card" id="tabela-campanhas">
+    <h2>Todas as campanhas</h2>
+    <p class="bi-sub">Clique no título da coluna para ordenar · faixa verde/vermelha = melhores/piores · início = primeiro dia com investimento (“≤ 01/09” = já rodava antes do início da base)</p>
+    <div class="bi-show" id="mostrar">
+      <button class="bi-chip" data-show="todas" aria-pressed="true">Todas</button>
+      <button class="bi-chip" data-show="rank" aria-pressed="false">Ranqueadas</button>
+      <button class="bi-chip" data-show="sem" aria-pressed="false">Sem lead rastreado</button>
+      <button class="bi-chip" data-show="semcusto" aria-pressed="false">Leads sem custo na base</button>
+    </div>
+    <div class="bi-tw"><table data-source="ranking" data-row-key="campanha" id="tbl">
+      <thead><tr>
+        <th class="l sort" data-field="campanha" data-sort="campanha">Campanha</th>
+        <th class="l sort" data-field="classe" data-sort="ordem" aria-sort="ascending">Classificação</th>
+        <th class="l sort" data-field="plataforma" data-sort="plataforma">Plataforma</th>
+        <th class="l sort" data-field="marca" data-sort="marca">Marca</th>
+        <th class="sort" data-field="inicio_txt" data-sort="inicio">Início</th>
+        <th class="l" data-field="tipo">Tipo</th>
+        <th class="l" data-field="status">Status</th>
+        <th class="sort" data-field="investimento" data-sort="investimento">Investimento</th>
+        <th class="sort" data-field="ctr" data-sort="ctr">CTR</th>
+        <th class="sort" data-field="leads" data-sort="leads">Leads</th>
+        <th class="sort" data-field="cpl" data-sort="cpl">CPL</th>
+        <th class="sort" data-field="vendas" data-sort="vendas">Vendas</th>
+        <th class="sort" data-field="custo_venda" data-sort="custo_venda">Custo/venda</th>
+        <th class="sort" data-field="conv" data-sort="conv">Conv.</th>
+        <th class="sort" data-field="conv_plataforma" data-sort="conv_plataforma">Conv. plataforma</th>
+      </tr></thead>
+      <tbody data-draw="tabela"></tbody>
+    </table></div>
+  </section>
+
+  <details class="bi-card" id="metodologia">
+    <summary>Como os números foram montados (fontes, regras e limitações)</summary>
+    <ul>
+      <li><b>Fontes:</b> “Relatório de Mídia – MKT DIGITAL” (abas Google Ads, Meta Ads e TikTok Ads: investimento, impressões, cliques, conversões da plataforma), “(Vendas SWR)” (vendas do CRM, coluna total_vendas_realizadas; os leads vêm da última base completa do SWR, de 03/12) e “(Vendas Newcon)” (plano vendido e crédito das propostas).</li>
+      <li><b>Correção de casas decimais:</b> os valores numéricos das abas Google Ads e TikTok Ads vêm sem a vírgula decimal (ex.: R$ 19,23 gravado como 1923; cliques e impressões multiplicados por 10). Cada valor foi reconstruído cruzando investimento com CPC e CPM da própria linha. Conferência com o “Report Mídia Periódico – Nov/26”: Google e TikTok batem com o realizado diário.</li>
+      <li><b>Campanhas de Lead da CKB na Meta:</b> a exportação da aba Meta Ads não traz a conta dessas campanhas (ex.: Ckb-Lead-amplo). O investimento delas foi completado com o valor diário real do Report Mídia Periódico (01 a 21/11) e, nos demais dias, com o custo por lead desses dias × leads, rateado entre as campanhas pelos leads de cada dia. Conferência com outubro: cerca de 1% de diferença para o relatório. Na tabela, o tipo aparece como “Lead (custo estimado)”.</li>
+      <li><b>Leads:</b> cadastros do SWR. A campanha vem do utm_campaign; a plataforma, do utm_source. As UTMs do Google foram ligadas às campanhas pelo nome e pela origem (“LPnova: google” = Bajaj; “google” = CKB), regra confirmada pelas unidades de negócio das vendas.</li>
+      <li><b>Vendas atribuídas:</b> a contagem de vendas vem do SWR (coluna total_vendas_realizadas), na data do registro da venda. Cada venda vai para a campanha do lead do mesmo telefone (DDD + número) com UTM, o último cadastrado até 120 dias antes; sem esse lead, vale a UTM do próprio registro; sem nenhuma das duas, a venda entra em Orgânicos. O crédito vendido vem do Newcon, ligado ao lead da mesma forma.</li>
+      <li><b>Ranking:</b> entram campanhas com investimento ≥ R$ 1 mil e ≥ 30 leads no período filtrado. A nota é a média da posição em CPL e em custo por venda (sem venda = pior posição). As 5 melhores ficam em verde e as 5 piores em vermelho.</li>
+      <li><b>Sem lead rastreado:</b> campanhas com investimento e nenhum lead com UTM correspondente — em geral WhatsApp, impulsionamento e formulários nativos sem UTM. Não entram no ranking.</li>
+      <li><b>Planos e atendimento:</b> o plano vem de NM_Plano_Venda (Newcon), agrupado em Meia parcela (50%), Fácil (70% e 75%), Normal (100%), Acelera Aí e outros; "promocional" é qualquer variação PROMO. As cotas por plano vêm das propostas do Newcon ligadas aos leads; as vendas por atendente vêm do SWR (atendente do registro da venda). As vendas são atribuídas à campanha; o CRM não registra o criativo de cada lead, então o mix de planos mostrado junto aos criativos é o da campanha deles.</li>
+      <li><b>Datas:</b> vendas do SWR de 01/09 a 04/12/2026; leads até 03/12 (parcial); mídia: Google até 04/12, Meta até 03/12 e TikTok até 02/12; planos e crédito (Newcon) até 03/12. O período padrão (01/09 a 04/12) cobre toda a base, então o card de vendas bate com a soma da coluna total_vendas_realizadas do SWR.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function(){
+  const PLAT_PADRAO=['Google','Meta','TikTok'];
+  const DEF={inicio:'2026-09-01',fim:'2026-12-04',plataformas:PLAT_PADRAO,marca:''};
+  window.BI_DEF=DEF;
+  function P(){const p=dash.params()||{};return{inicio:p.inicio||DEF.inicio,fim:p.fim||DEF.fim,plataformas:(Array.isArray(p.plataformas)&&p.plataformas.length)?p.plataformas:DEF.plataformas,marca:p.marca||''};}
+  window.BI_P=P;
+  function diasEntre(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);}
+  function addDias(a,n){const d=new Date(Date.parse(a+'T00:00:00Z')+n*864e5);return d.toISOString().slice(0,10);}
+  function filtra(rows,p,ini,fim){return rows.filter(r=>r.data>=ini&&r.data<=fim&&p.plataformas.includes(r.plataforma)&&(!p.marca||r.marca===p.marca));}
+  function soma(rows){const t={investimento:0,impressoes:0,cliques:0,leads:0,vendas:0,credito:0,conv_plataforma:0};for(const r of rows){for(const k in t)t[k]+=+r[k]||0;}return t;}
+  const div=(a,b)=>b>0?a/b:null;
+  window.BI_H={diasEntre,addDias,filtra,soma,div};
+
+  dash.calc('kpis',{inputs:['fatos'],title:'Indicadores do período filtrado',
+    description:'Somas e razões dos dias, plataformas e marca filtrados; variação contra o período anterior de mesmo tamanho quando ele está dentro da base (a partir de 01/09).',
+    fn:(fatos)=>{
+      const p=P();const cur=filtra(fatos,p,p.inicio,p.fim);const t=soma(cur);
+      const porC=new Map();for(const r of cur){if(r.campanha.startsWith('(sem'))continue;const o=porC.get(r.campanha)||{i:0,l:0};o.i+=r.investimento;o.l+=r.leads;porC.set(r.campanha,o);}
+      let semR=0;for(const o of porC.values()) if(o.i>0&&o.l===0) semR+=o.i;
+      const n=diasEntre(p.inicio,p.fim)+1;const pi=addDias(p.inicio,-n),pf=addDias(p.inicio,-1);
+      let prev=null;if(pi>='2026-09-01'){prev=soma(filtra(fatos,p,pi,pf));}
+      const ch=(a,b)=>(a!=null&&b!=null&&b!==0)?(a-b)/b:null;
+      let vt=0;for(const r of fatos){if(r.data>=p.inicio&&r.data<=p.fim&&(!p.marca||r.marca===p.marca))vt+=+r.vendas||0;}
+      const k={investimento:t.investimento,impressoes:t.impressoes,cliques:t.cliques,leads:t.leads,vendas:t.vendas,vendas_total:vt,credito:t.credito,
+        cpl:div(t.investimento,t.leads),custo_venda:div(t.investimento,t.vendas),conv_lead_venda:div(t.vendas,t.leads),
+        ctr:div(t.cliques,t.impressoes),cpc:div(t.investimento,t.cliques),invest_sem_rastreio:semR,pct_sem_rastreio:div(semR,t.investimento),
+        periodo_anterior:prev?(pi+' a '+pf):null};
+      if(prev){k.delta_investimento=ch(t.investimento,prev.investimento);k.delta_leads=ch(t.leads,prev.leads);let vp=0;for(const r of fatos){if(r.data>=pi&&r.data<=pf&&(!p.marca||r.marca===p.marca))vp+=+r.vendas||0;}k.delta_vendas=ch(vt,vp);
+        k.delta_cpl=ch(k.cpl,div(prev.investimento,prev.leads));k.delta_custo_venda=ch(k.custo_venda,div(prev.investimento,prev.vendas));k.delta_conv=ch(k.conv_lead_venda,div(prev.vendas,prev.leads));}
+      return [k];
+    }});
+
+  dash.calc('ranking',{inputs:['fatos','campanhas'],title:'Ranking de campanhas',
+    description:'Uma linha por campanha no período filtrado. Ranqueadas: investimento ≥ R$ 1 mil e ≥ 30 leads; nota = média dos percentis de CPL e de custo por venda (menor é melhor); 5 melhores e 5 piores.',
+    fn:(fatos,campanhas)=>{
+      const p=P();const cur=filtra(fatos,p,p.inicio,p.fim);
+      const cad=new Map(campanhas.map(c=>[c.campanha,c]));
+      const m=new Map();
+      for(const r of cur){if(r.campanha.startsWith('(sem'))continue;let o=m.get(r.campanha);if(!o){o={campanha:r.campanha,plataforma:r.plataforma,marca:r.marca,investimento:0,impressoes:0,cliques:0,leads:0,vendas:0,credito:0,conv_plataforma:0};m.set(r.campanha,o);}
+        for(const k of ['investimento','impressoes','cliques','leads','vendas','credito','conv_plataforma'])o[k]+=+r[k]||0;}
+      const fmtD=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—';
+      const rows=[...m.values()].filter(o=>o.investimento>0||o.leads>0).map(o=>{const c=cad.get(o.campanha)||{};
+        return Object.assign(o,{investimento:Math.round(o.investimento*100)/100,cpl:o.investimento>0?div(o.investimento,o.leads):null,custo_venda:o.investimento>0?div(o.investimento,o.vendas):null,conv:div(o.vendas,o.leads),ctr:div(o.cliques,o.impressoes),
+          inicio:c.inicio||null,inicio_txt:c.inicio?((c.inicio_antes_da_base?'≤ ':'')+fmtD(c.inicio)):'—',tipo:c.tipo||'—',status:c.status||'—'});});
+      const el=rows.filter(r=>r.investimento>=1000&&r.leads>=30);
+      const pct=(arr,key)=>{const s=[...arr].sort((a,b)=>(a[key]??Infinity)-(b[key]??Infinity));const n=s.length;s.forEach((r,i)=>{r['_p_'+key]=n>1?i/(n-1):0;});};
+      pct(el,'cpl');pct(el,'custo_venda');
+      el.forEach(r=>{r.nota=Math.round((1-(r._p_cpl+r._p_custo_venda)/2)*100);});
+      el.sort((a,b)=>b.nota-a.nota||(a.cpl-b.cpl));
+      const k=Math.min(5,Math.floor(el.length/2));
+      el.forEach((r,i)=>{r.posicao=i+1;r.classe=i<k?'Melhor':(i>=el.length-k?'Pior':'Intermediária');});
+      rows.forEach(r=>{if(!r.classe){r.classe=r.investimento===0?'Sem custo na base':(r.leads===0?'Sem lead rastreado':'Abaixo do mínimo');r.posicao=null;r.nota=null;}
+        delete r._p_cpl;delete r._p_custo_venda;
+        r.ordem={'Melhor':0,'Intermediária':1,'Pior':2,'Abaixo do mínimo':3,'Sem lead rastreado':4,'Sem custo na base':5}[r.classe]*100000+(r.posicao||0)-(r.posicao?0:r.investimento/1e4);});
+      rows.sort((a,b)=>a.ordem-b.ordem);
+      return rows;
+    }});
+
+  const agrupa=(rows,key)=>{const m=new Map();for(const r of rows){let o=m.get(r[key]);if(!o){o={[key]:r[key],investimento:0,leads:0,vendas:0};m.set(r[key],o);}o.investimento+=r.investimento;o.leads+=r.leads;o.vendas+=r.vendas;}
+    return [...m.values()].map(o=>Object.assign(o,{investimento:Math.round(o.investimento*100)/100,cpl:o.investimento>0?div(o.investimento,o.leads):null,custo_venda:o.investimento>0?div(o.investimento,o.vendas):null,conv:div(o.vendas,o.leads)})).sort((a,b)=>b.investimento-a.investimento);};
+  dash.calc('por_plataforma',{inputs:['fatos'],title:'Resultado por plataforma',description:'Investimento, leads e vendas atribuídas por plataforma no período e marca filtrados.',
+    fn:(fatos)=>{const p=P();return agrupa(filtra(fatos,p,p.inicio,p.fim),'plataforma');}});
+  dash.calc('por_marca',{inputs:['fatos'],title:'Resultado por marca',description:'Investimento, leads e vendas atribuídas por marca no período e plataformas filtrados.',
+    fn:(fatos)=>{const p=P();return agrupa(filtra(fatos,p,p.inicio,p.fim),'marca').filter(r=>r.marca!=='Sem campanha'||r.leads>0);}});
+  dash.calc('semanal',{inputs:['fatos'],title:'Evolução semanal',description:'Somas por semana (segunda a domingo) com os filtros aplicados.',
+    fn:(fatos)=>{const p=P();const m=new Map();for(const r of filtra(fatos,p,p.inicio,p.fim)){const d=new Date(r.data+'T00:00:00Z');const w=addDias(r.data,-((d.getUTCDay()+6)%7));
+      let o=m.get(w);if(!o){o={semana:w,investimento:0,leads:0,vendas:0};m.set(w,o);}o.investimento+=r.investimento;o.leads+=r.leads;o.vendas+=r.vendas;}
+      return [...m.values()].sort((a,b)=>a.semana<b.semana?-1:1).map(o=>Object.assign(o,{investimento:Math.round(o.investimento*100)/100,cpl:o.investimento>0?div(o.investimento,o.leads):null,custo_venda:o.investimento>0?div(o.investimento,o.vendas):null}));}});
+
+  // seleção dos quadros Melhores/Piores, com alternativa quando há poucas campanhas no ranking
+  function cardSel(rows){const mel=rows.filter(r=>r.classe==='Melhor'),pio=rows.filter(r=>r.classe==='Pior').reverse();
+    if(mel.length)return{modo:'rank',melhor:mel.map(r=>Object.assign({},r,{_pos:r.posicao})),pior:pio.map(r=>Object.assign({},r,{_pos:r.posicao}))};
+    const pool=rows.filter(r=>r.investimento>0&&r.leads>0).map(r=>Object.assign({},r));
+    if(pool.length){const pc=key=>{const s=[...pool].sort((a,b)=>(a[key]??Infinity)-(b[key]??Infinity));const n=s.length;s.forEach((r,i)=>{r['_p'+key]=n>1?i/(n-1):0;});};
+      pc('cpl');pc('custo_venda');pool.forEach(r=>{r._nota=(r._pcpl+r._pcusto_venda)/2;});pool.sort((a,b)=>a._nota-b._nota||(a.cpl-b.cpl));pool.forEach((r,i)=>{r._pos=i+1;});
+      const n=pool.length,k=n===1?1:Math.min(5,Math.ceil(n/2));return{modo:'pool',melhor:pool.slice(0,k),pior:pool.slice(k).slice(-5).reverse()};}
+    const ck=rows.filter(r=>r.investimento>0&&r.cliques>0).map(r=>Object.assign({},r,{_cpc:r.investimento/r.cliques})).sort((a,b)=>a._cpc-b._cpc);
+    if(ck.length){ck.forEach((r,i)=>{r._pos=i+1;});const n=ck.length,k=n===1?1:Math.min(5,Math.ceil(n/2));return{modo:'semlead',melhor:ck.slice(0,k),pior:ck.slice(k).slice(-5).reverse()};}
+    const sem=rows.filter(r=>r.investimento>0).sort((a,b)=>b.investimento-a.investimento).slice(0,5).map((r,i)=>Object.assign({},r,{_pos:i+1}));
+    return{modo:'seminv',melhor:[],pior:sem};}
+  window.BI_cardSel=cardSel;
+  dash.calc('criativos_top',{inputs:['criativos_dia','criativos','ranking'],title:'Melhores criativos das campanhas em destaque',
+    description:'Até 3 criativos por campanha entre as 5 melhores e as 5 piores, ordenados pelo CTR (mínimo de 1.000 impressões no período; abaixo disso, pelo investimento).',
+    fn:(criativos_dia,criativos,ranking)=>{const p=P();const cs=cardSel(ranking);const alvo=new Set([...cs.melhor,...cs.pior].map(r=>r.campanha));
+      const cad=new Map(criativos.filter(c=>alvo.has(c.campanha)).map(c=>[c.id,c]));const m=new Map();
+      for(const r of criativos_dia){if(r.data<p.inicio||r.data>p.fim)continue;const c=cad.get(r.id);if(!c)continue;let o=m.get(r.id);
+        if(!o){o={id:r.id,campanha:c.campanha,criativo:c.criativo,titulo:c.titulo,link:c.link,link_expira:c.link_expira,investimento:0,impressoes:0,cliques:0};m.set(r.id,o);}
+        o.investimento+=r.investimento;o.impressoes+=r.impressoes;o.cliques+=r.cliques;}
+      const by=new Map();for(const o of m.values()){o.investimento=Math.round(o.investimento*100)/100;o.ctr=div(o.cliques,o.impressoes);o.cpc=div(o.investimento,o.cliques);if(!by.has(o.campanha))by.set(o.campanha,[]);by.get(o.campanha).push(o);}
+      const out=[];for(const l of by.values()){l.sort((a,b)=>{const ea=a.impressoes>=1000,eb=b.impressoes>=1000;if(ea!==eb)return eb-ea;return ea?((b.ctr||0)-(a.ctr||0)):(b.investimento-a.investimento);});l.slice(0,3).forEach((o,i)=>{o.posicao=i+1;out.push(o);});}
+      return out;}});
+
+  dash.calc('destaques',{inputs:['ranking','por_plataforma','por_marca','kpis'],title:'Destaques para os insights',
+    description:'Melhor e pior campanha, comparação com a média, plataformas e marcas extremas e concentração do investimento.',
+    fn:(ranking,por_plataforma,por_marca,kpis)=>{
+      const k=(kpis&&kpis[0])||{};const el=ranking.filter(r=>r.posicao);const o={};
+      if(el.length){const b=el[0],w=el[el.length-1];
+        Object.assign(o,{melhor_campanha:b.campanha,melhor_plataforma:b.plataforma,melhor_marca:b.marca,melhor_cpl:b.cpl,melhor_custo_venda:b.custo_venda,melhor_conv:b.conv,melhor_inicio:b.inicio_txt,
+          melhor_vs_media:(b.custo_venda&&k.custo_venda)?k.custo_venda/b.custo_venda:null,unica:el.length<2});
+        if(el.length>1)Object.assign(o,{pior_campanha:w.campanha,pior_plataforma:w.plataforma,pior_marca:w.marca,pior_cpl:w.cpl,pior_custo_venda:w.custo_venda,pior_vendas:w.vendas,pior_investimento:w.investimento,pior_inicio:w.inicio_txt});
+        const pior5=el.filter(r=>r.classe==='Pior');o.pior5_investimento=pior5.reduce((s,r)=>s+r.investimento,0);o.pior5_vendas=pior5.reduce((s,r)=>s+r.vendas,0);
+        const tot=ranking.reduce((s,r)=>s+r.investimento,0),totv=ranking.reduce((s,r)=>s+r.vendas,0);
+        const top5=[...ranking].sort((a,b)=>b.investimento-a.investimento).slice(0,5);
+        o.top5_pct_investimento=tot?top5.reduce((s,r)=>s+r.investimento,0)/tot:null;o.top5_pct_vendas=totv?top5.reduce((s,r)=>s+r.vendas,0)/totv:null;
+        const melh5=el.filter(r=>r.classe==='Melhor');o.melhores_pct_vendas=(totv&&melh5.length)?melh5.reduce((s,r)=>s+r.vendas,0)/totv:null;o.melhores_pct_investimento=(tot&&melh5.length)?melh5.reduce((s,r)=>s+r.investimento,0)/tot:null;}
+      const pl=por_plataforma.filter(r=>r.investimento>0&&r.custo_venda!=null).sort((a,b)=>a.custo_venda-b.custo_venda);
+      if(pl.length>1){o.plat_melhor=pl[0].plataforma;o.plat_melhor_custo_venda=pl[0].custo_venda;o.plat_pior=pl[pl.length-1].plataforma;o.plat_pior_custo_venda=pl[pl.length-1].custo_venda;}
+      const mk=por_marca.filter(r=>r.investimento>=5000&&r.leads>=100).sort((a,b)=>a.cpl-b.cpl);
+      if(mk.length>1){o.marca_melhor=mk[0].marca;o.marca_melhor_cpl=mk[0].cpl;o.marca_pior=mk[mk.length-1].marca;o.marca_pior_cpl=mk[mk.length-1].cpl;}
+      const sem=ranking.filter(r=>r.classe==='Sem lead rastreado');o.sem_rastreio_n=sem.length;o.sem_rastreio_investimento=sem.reduce((s,r)=>s+r.investimento,0);o.sem_rastreio_pct=k.investimento?o.sem_rastreio_investimento/k.investimento:null;
+      const sc=ranking.filter(r=>r.classe==='Sem custo na base');o.sem_custo_leads=sc.reduce((s,r)=>s+r.leads,0);o.sem_custo_vendas=sc.reduce((s,r)=>s+r.vendas,0);
+      return [o];
+    }});
+})();
+</script>
+
+<script>
+(function(){
+  const nf=(o)=>new Intl.NumberFormat('pt-BR',o);
+  const F={
+    brl:v=>nf({style:'currency',currency:'BRL',maximumFractionDigits:0}).format(v),
+    brl0:v=>nf({style:'currency',currency:'BRL',maximumFractionDigits:0}).format(v),
+    brl2:v=>nf({style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2}).format(v),
+    brlshort:v=>Math.abs(v)>=1e6?'R$ '+nf({maximumFractionDigits:2}).format(v/1e6)+' mi':Math.abs(v)>=1e4?'R$ '+nf({maximumFractionDigits:0}).format(v/1e3)+' mil':F.brl0(v),
+    int:v=>nf({maximumFractionDigits:0}).format(v),
+    short:v=>Math.abs(v)>=1e6?nf({maximumFractionDigits:1}).format(v/1e6)+' mi':Math.abs(v)>=1e4?nf({maximumFractionDigits:0}).format(v/1e3)+' mil':nf({maximumFractionDigits:0}).format(v),
+    pct1:v=>nf({style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}).format(v),
+    pct2:v=>nf({style:'percent',minimumFractionDigits:2,maximumFractionDigits:2}).format(v),
+    x1:v=>nf({maximumFractionDigits:1}).format(v)+'×',
+    txt:v=>String(v)};
+  const fmt=(v,f)=>(v==null||Number.isNaN(v))?'—':(F[f]||F.txt)(v);
+  window.BI_F=F;window.BI_fmt=fmt;
+  const H=window.BI_H;
+  const bad=s=>s.status!=='ok';
+  const skel=(el,on)=>el.classList.toggle('dash-skeleton',on);
+  function row0(id){const d=dash.data(id);return d.status==='ok'&&d.data&&d.data[0]?d.data[0]:null;}
+  function span(txt,src,field,extra){const s=document.createElement('b');s.textContent=txt;s.dataset.source=src;s.dataset.field=field;if(extra)Object.assign(s.dataset,extra);else s.dataset.row='0';return s;}
+
+  // ---- filtros
+  const PRE={comum:['2026-09-01','2026-12-04'],set:['2026-09-01','2026-09-30'],out:['2026-10-01','2026-10-31'],nov:['2026-11-01','2026-11-30'],tudo:['2026-09-01','2026-12-04']};
+  document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{const [i,f]=PRE[b.dataset.preset];dash.setParams({inicio:i,fim:f});}));
+  document.querySelectorAll('[data-plat]').forEach(b=>b.addEventListener('click',()=>{const p=window.BI_P();let l=[...p.plataformas];const v=b.dataset.plat;
+    l=l.includes(v)?l.filter(x=>x!==v):[...l,v];if(!l.length)return;dash.setParams({plataformas:l});}));
+  function bindDate(id,key){document.querySelectorAll('#'+id).forEach(el=>{el.addEventListener('change',()=>{if(el.value&&el.validity.valid){const p=window.BI_P();const o={[key]:el.value};
+      if(key==='inicio'&&el.value>p.fim)o.fim=el.value;if(key==='fim'&&el.value<p.inicio)o.inicio=el.value;dash.setParams(o);}});
+    el.addEventListener('blur',()=>{el.value=window.BI_P()[key];});});}
+  bindDate('f-inicio','inicio');bindDate('f-fim','fim');
+  document.querySelectorAll('#f-reset').forEach(b=>b.addEventListener('click',()=>dash.resetParams()));
+  dash.onData(()=>{const p=window.BI_P();
+    document.querySelectorAll('#f-inicio').forEach(el=>{if(document.activeElement!==el)el.value=p.inicio;});
+    document.querySelectorAll('#f-fim').forEach(el=>{if(document.activeElement!==el)el.value=p.fim;});
+    document.querySelectorAll('[data-plat]').forEach(b=>b.setAttribute('aria-pressed',String(p.plataformas.includes(b.dataset.plat))));
+    document.querySelectorAll('[data-preset]').forEach(b=>{const [i,f]=PRE[b.dataset.preset];b.setAttribute('aria-pressed',String(p.inicio===i&&p.fim===f));});});
+  dash.draw('marca-select',(sel)=>{const d=dash.data('fatos');const m=new Map();
+    if(d.status==='ok')for(const r of d.data){if(r.marca==='Sem campanha')continue;m.set(r.marca,(m.get(r.marca)||0)+r.investimento);}
+    const ms=[...m.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+    sel.replaceChildren(new Option('Todas as marcas',''),...ms.map(x=>new Option(x,x)));sel.value=window.BI_P().marca;
+    sel.onchange=()=>dash.setParams({marca:sel.value||''});});
+
+  // ---- KPIs e textos
+  dash.draw('kpi',(el)=>{const r=row0(el.dataset.source);const st=dash.data(el.dataset.source).status;
+    if(!r){el.textContent='—';skel(el,st==='loading');return;}skel(el,false);el.textContent=fmt(r[el.dataset.field],el.dataset.fmt);});
+  dash.draw('txt',(el)=>{const r=row0(el.dataset.source);const st=dash.data(el.dataset.source).status;
+    if(!r){el.textContent='—';skel(el,st==='loading');return;}skel(el,false);el.textContent=r[el.dataset.field]??'—';});
+  dash.draw('delta',(el)=>{const r=row0('kpis');el.replaceChildren();if(!r||r[el.dataset.delta]==null){el.textContent=r?'sem período anterior comparável':'';return;}
+    const v=r[el.dataset.delta];const s=document.createElement('span');s.dataset.source='kpis';s.dataset.field=el.dataset.delta;s.dataset.row='0';
+    s.textContent=(v>0?'▲ ':v<0?'▼ ':'')+F.pct1(Math.abs(v));const g=el.dataset.good;
+    if(g!=='neutral'){const good=g==='up'?v>0:v<0;s.className=Math.abs(v)<0.005?'':(good?'bi-good':'bi-bad');}
+    el.append(s,document.createTextNode(' vs. período anterior'));});
+  dash.draw('delta-nota',(el)=>{const r=row0('kpis');el.textContent=r&&r.periodo_anterior?('Variações comparam com '+r.periodo_anterior.split(' a ').map(s=>s.slice(8,10)+'/'+s.slice(5,7)).join(' a ')+' (mesmo número de dias).'):'Variações aparecem quando o período anterior de mesmo tamanho está dentro da base (a partir de 01/09) — ex.: Novembro vs. Outubro.';});
+
+  // ---- rankings
+  function rankList(el,cls,rev){const d=dash.data('ranking');if(d.status!=='ok'){el.replaceChildren();if(d.status==='error'){const li=document.createElement('li');li.textContent='Não foi possível carregar o ranking.';el.append(li);}return;}
+    const cs=window.BI_cardSel(d.data);const l=cls==='Melhor'?cs.melhor:cs.pior;el.replaceChildren();
+    const note=t=>{const li=document.createElement('li');li.className='bi-rk-note';li.textContent=t;el.append(li);};
+    if(!l.length){note(!d.data.length?'Nenhuma campanha neste filtro.':(cs.modo==='seminv'&&!cs.pior.length)?'As campanhas deste filtro não têm custo na base de mídia, então não dá para comparar eficiência.':cs.modo==='seminv'?'Nenhuma campanha deste filtro tem leads nem cliques para comparar. Ao lado, as que mais receberam investimento.':cs.modo==='semlead'?'Só há uma campanha com cliques neste filtro (ao lado).':cs.modo==='pool'?'Só há uma campanha com investimento e leads neste filtro (ao lado).':'Poucas campanhas atendem ao critério neste filtro.');return;}
+    if(cs.modo==='pool')note(cls==='Melhor'?'Poucas campanhas para o ranking (investimento ≥ R$ 1 mil e ≥ 30 leads) neste filtro: comparando todas as campanhas com investimento e leads.':'Mesma comparação, sem o mínimo do ranking: as de maior custo por lead e por venda.');
+    if(cs.modo==='semlead')note(cls==='Melhor'?'Nenhuma campanha deste filtro tem leads rastreados (UTM) no CRM: comparando pelo custo por clique (CPC), do mais barato.':'Mesma comparação pelo custo por clique (CPC): as de clique mais caro.');
+    if(cs.modo==='seminv')note('Campanhas com investimento e nenhum lead rastreado (UTM) no CRM, por investimento.');
+    l.forEach(r=>{const li=document.createElement('li');const pos=document.createElement('div');pos.className='pos';pos.textContent=r._pos+'º';
+      const b=document.createElement('div');const nm=document.createElement('div');nm.className='nm';nm.textContent=r.campanha;
+      const meta=document.createElement('div');meta.className='meta';meta.textContent=r.plataforma+' · '+r.marca+' · início '+r.inicio_txt+' · '+r.status+(cs.modo==='rank'?'':' · '+r.classe.toLowerCase());
+      const met=document.createElement('div');met.className='met';const w={campanha:r.campanha};
+      const add=(lab,f,fm)=>{const s=document.createElement('span');s.append(lab+' ');const v=span(fmt(r[f],fm),'ranking',f,{where:'campanha='+encodeURIComponent(r.campanha)});s.append(v);met.append(s);};
+      if(cs.modo==='semlead'){const s=document.createElement('span');s.append('CPC ');const bb=document.createElement('b');bb.textContent=fmt(r._cpc,'brl2');s.append(bb);met.append(s);add('CTR','ctr','pct2');add('Cliques','cliques','int');add('Invest.','investimento','brlshort');add('Leads','leads','int');}
+      else{add('CPL','cpl','brl2');add('Custo/venda','custo_venda','brl0');add('Vendas','vendas','int');add('Invest.','investimento','brlshort');add('Conv.','conv','pct1');}
+      const cr=dash.data('criativos_top');const cl=cr.status==='ok'?cr.data.filter(x=>x.campanha===r.campanha):[];
+      const box=document.createElement('div');box.className='bi-crs';
+      const cap=document.createElement('div');cap.className='bi-crs-h';cap.textContent='Melhores criativos';
+      if(r.plataforma==='Google'){box.classList.add('none');box.textContent='Google Ads: a base não traz dados por anúncio.';}
+      else if(cr.status==='loading'){box.classList.add('none');box.textContent='Carregando criativos…';}
+      else if(!cl.length){box.classList.add('none');box.textContent='Sem criativos com investimento no período.';}
+      else cl.forEach(x=>{const s=document.createElement('div');s.className='bi-cr';
+        const t=document.createElement('div');t.className='crn';t.textContent=x.posicao+'. '+x.criativo;s.append(t);
+        if(x.titulo){const tt=document.createElement('div');tt.className='crt';tt.textContent='“'+x.titulo+'”';s.append(tt);}
+        const mm=document.createElement('div');mm.className='crm';const W={where:'id='+encodeURIComponent(x.id)};
+        mm.append('CTR ',span(fmt(x.ctr,'pct2'),'criativos_top','ctr',W),' · CPC ',span(fmt(x.cpc,'brl2'),'criativos_top','cpc',W),' · ',span(fmt(x.investimento,'brlshort'),'criativos_top','investimento',W));s.append(mm);
+        if(x.link&&/^https:\/\//.test(x.link)){const a=document.createElement('a');a.href=x.link;a.target='_blank';a.rel='noopener noreferrer';a.className='crl';a.textContent='Ver criativo ↗';s.append(a);
+          if(x.link_expira){const e=document.createElement('span');e.className='cre';e.textContent=' válido até '+x.link_expira.slice(8,10)+'/'+x.link_expira.slice(5,7);s.append(e);}}
+        else{const e=document.createElement('div');e.className='cre';e.textContent='sem link na base';s.append(e);}
+        box.append(s);});
+      const pp=dash.data('planos_por_campanha');const pr=pp.status==='ok'?pp.data.find(x=>x.campanha===r.campanha):null;
+      const ph=document.createElement('div');ph.className='bi-crs-h';ph.textContent='Planos vendidos na campanha';
+      const pb=document.createElement('div');pb.className='bi-plan';
+      if(!pr||!pr.vendas){pb.classList.add('none');pb.textContent='Nenhuma cota vendida atribuída no período.';}
+      else{if(window.BI_mixBar)pb.append(window.BI_mixBar(pr));const W2={where:'campanha='+encodeURIComponent(r.campanha)};const cn=document.createElement('div');cn.className='bi-plan-n';
+        [['Plano 50','n_50'],['Plano 70','n_70'],['Normal','n_normal'],['Acelera Aí e outros','n_outros_ac']].forEach(([l,f])=>{if(!pr[f])return;const s=document.createElement('span');const st=document.createElement('strong');st.textContent=l+':';s.append(st,' ',span(fmt(pr[f],'int'),'planos_por_campanha',f,W2),' cota'+(pr[f]>1?'s':''));cn.append(s);});pb.append(cn);}
+      cap.textContent='Melhores criativos (cliques e CTR)';
+      b.append(nm,meta,met,ph,pb,cap,box);li.append(pos,b);el.append(li);});}
+  dash.draw('top',el=>rankList(el,'Melhor',false));
+  dash.draw('bottom',el=>rankList(el,'Pior',true));
+
+  // ---- bolhas
+  dash.draw('bubble',{mount(el){const tip=document.createElement('div');tip.className='bi-tip';return{tip};},update(el,made){
+    const d=dash.data('ranking');[...el.querySelectorAll('svg,.bi-msg')].forEach(n=>n.remove());el.append(made.tip);
+    if(d.status!=='ok'){if(d.status==='error'){const p=document.createElement('p');p.className='bi-msg bi-muted';p.textContent='Não foi possível carregar a comparação.';el.append(p);}return;}
+    let rows=d.data.filter(r=>r.posicao&&r.cpl>0);const semRank=rows.length<2;
+    const msg=t=>{const p=document.createElement('p');p.className='bi-msg bi-muted';p.textContent=t;el.append(p);};
+    if(semRank){rows=d.data.filter(r=>r.investimento>0&&r.leads>0&&r.cpl>0);
+      if(!rows.length){const bars=d.data.filter(r=>r.investimento>0||r.leads>0).sort((a,b)=>(b.investimento-a.investimento)||(b.leads-a.leads)).slice(0,12);
+        if(!bars.length){msg('Nenhuma campanha neste filtro.');return;}
+        const comInv=bars.some(r=>r.investimento>0);
+        msg(comInv?'Nenhuma campanha deste filtro tem investimento e leads rastreados (UTM) ao mesmo tempo, então não dá para comparar custo por lead. Abaixo, o investimento de cada campanha.':'As campanhas deste filtro têm leads, mas nenhuma tem custo na base de mídia. Abaixo, os leads de cada campanha.');
+        const val=r=>comInv?r.investimento:r.leads;const W=Math.max(300,el.clientWidth),bh=24,m={t:8,r:190,b:8,l:Math.min(260,W*0.42)},Hh=m.t+m.b+bars.length*bh;
+        const x=d3.scaleLinear().domain([0,d3.max(bars,val)||1]).nice().range([m.l,W-m.r]),yb=d3.scaleBand().domain(bars.map(r=>r.campanha)).range([m.t,Hh-m.b]).padding(0.25);
+        const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${Hh}`).attr('role','img').attr('aria-label',comInv?'Barras com o investimento por campanha':'Barras com os leads por campanha');
+        const curto=t=>t.length>38?t.slice(0,37)+'…':t;
+        svg.append('g').selectAll('text').data(bars).join('text').attr('x',m.l-6).attr('y',r=>yb(r.campanha)+yb.bandwidth()/2+4).attr('text-anchor','end').text(r=>curto(r.campanha)).append('title').text(r=>r.campanha);
+        svg.append('g').selectAll('rect').data(bars).join('rect').attr('x',m.l).attr('y',r=>yb(r.campanha)).attr('height',yb.bandwidth()).attr('width',r=>Math.max(1,x(val(r))-m.l)).attr('rx',2).style('fill','var(--cds-chart-muted)');
+        svg.append('g').selectAll('text').data(bars).join('text').attr('x',r=>x(val(r))+6).attr('y',r=>yb(r.campanha)+yb.bandwidth()/2+4).style('fill','var(--color-fg-muted)')
+          .text(r=>comInv?(fmt(r.investimento,'brlshort')+' · '+fmt(r.leads,'int')+' leads · '+fmt(r.vendas,'int')+' vendas'):(fmt(r.leads,'int')+' leads · '+fmt(r.vendas,'int')+' vendas'));
+        return;}
+      msg('Poucas campanhas para o ranking (investimento ≥ R$ 1 mil e ≥ 30 leads) neste filtro: mostrando todas as campanhas com investimento e leads, sem classificação.');}
+    const W=Math.max(300,el.clientWidth),Hh=Math.max(300,Math.min(420,W*0.62)),m={t:22,r:24,b:48,l:52};
+    let ext=d3.extent(rows,r=>r.cpl);if(ext[1]/ext[0]<3){const c=Math.sqrt(ext[0]*ext[1]);ext=[c/2.5,c*2.5];}
+    const x=d3.scaleLog().domain(ext).nice().range([m.l,W-m.r]);
+    const y=d3.scaleLinear().domain([0,d3.max(rows,r=>r.conv||0)*1.12||0.01]).nice().range([Hh-m.b,m.t]);
+    const rr=d3.scaleSqrt().domain([0,d3.max(rows,r=>r.investimento)]).range([3,Math.min(26,W/28)]);
+    const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${Hh}`).attr('role','img').attr('aria-label','Dispersão das campanhas ranqueadas: custo por lead no eixo horizontal, conversão de lead em venda no vertical, tamanho pelo investimento');
+    svg.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat('')).call(g=>g.select('.domain').remove());
+    svg.append('g').attr('class','axis').attr('transform',`translate(0,${Hh-m.b})`).call(d3.axisBottom(x).tickValues((()=>{const [a,b]=x.domain();const st=W<500?[1]:[1,2,5];const v=[];for(let e=Math.floor(Math.log10(a));e<=Math.ceil(Math.log10(b));e++)for(const s of st){const t=s*10**e;if(t>=a&&t<=b)v.push(t);}return v;})()).tickFormat(v=>'R$ '+d3.format('~s')(v)));
+    svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(v=>y.domain()[1]<0.02?F.pct2(v):F.pct1(v)));
+    svg.append('text').attr('x',W-m.r).attr('y',Hh-6).attr('text-anchor','end').text('CPL (escala log) →');
+    svg.append('text').attr('x',4).attr('y',m.t-10).text('↑ Conversão lead → venda');
+    const mx=d3.median(rows,r=>r.cpl),my=d3.median(rows,r=>r.conv||0);
+    svg.append('line').attr('x1',x(mx)).attr('x2',x(mx)).attr('y1',m.t).attr('y2',Hh-m.b).style('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3');
+    svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(my)).attr('y2',y(my)).style('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3');
+    svg.append('text').attr('x',m.l+6).attr('y',y(my)-6).text('mediana');
+    const col=c=>c==='Melhor'?'var(--color-ok)':c==='Pior'?'var(--color-bad)':'var(--cds-chart-muted)';
+    const srt=[...rows].sort((a,b)=>b.investimento-a.investimento);
+    const tip=made.tip;
+    const show=(ev,r)=>{tip.replaceChildren();const t=document.createElement('b');t.textContent=r.campanha;tip.append(t);
+      [['',r.plataforma+' · '+r.marca+' · '+r.classe],['CPL: ',fmt(r.cpl,'brl2')],['Custo/venda: ',fmt(r.custo_venda,'brl0')],['Conversão: ',fmt(r.conv,'pct2')],['Investimento: ',fmt(r.investimento,'brl0')],['Leads / vendas: ',fmt(r.leads,'int')+' / '+fmt(r.vendas,'int')]].forEach(([a,b])=>{const dv=document.createElement('div');dv.textContent=a+b;tip.append(dv);});
+      const box=el.getBoundingClientRect();let px=ev.clientX-box.left+12,py=ev.clientY-box.top+12;tip.style.opacity='1';
+      const tw=tip.offsetWidth,th=tip.offsetHeight;if(px+tw>box.width)px=Math.max(0,px-tw-24);if(py+th>box.height)py=Math.max(0,py-th-24);tip.style.left=px+'px';tip.style.top=py+'px';};
+    svg.append('g').selectAll('circle').data(srt).join('circle').attr('cx',r=>x(r.cpl)).attr('cy',r=>y(r.conv||0)).attr('r',r=>rr(r.investimento))
+      .style('fill',r=>col(r.classe)).style('fill-opacity',r=>r.classe==='Intermediária'?0.45:0.85).style('stroke','var(--color-bg)').style('stroke-width',1).style('cursor','pointer')
+      .on('mousemove',show).on('click',show).on('mouseleave',()=>{tip.style.opacity='0';});
+    const lab=semRank?srt.slice(0,8):rows.filter(r=>r.classe!=='Intermediária');const curto=t=>t.length>28?t.slice(0,27)+'…':t;
+    svg.append('g').selectAll('text').data(lab).join('text').attr('x',r=>x(r.cpl)+rr(r.investimento)+3).attr('y',r=>y(r.conv||0)+3)
+      .text(r=>semRank?curto(r.campanha):r.posicao+'º').style('fill',r=>col(r.classe)).style('font-weight','600').style('pointer-events','none').style('paint-order','stroke').style('stroke','var(--color-panel)').style('stroke-width','3px');
+    const boxes=[];svg.selectAll('.axis text').each(function(){const r=this.getBoundingClientRect(),s=svg.node().getBoundingClientRect(),k=W/(s.width||W);if(r.width)boxes.push({x:(r.left-s.left)*k,y:(r.top-s.top)*k,width:r.width*k,height:r.height*k});});
+    svg.selectAll('text').each(function(){const t=this;if(t.closest('.axis'))return;const rb=t.getBoundingClientRect(),s=svg.node().getBoundingClientRect(),k=W/(s.width||W);const b={x:(rb.left-s.left)*k,y:(rb.top-s.top)*k,width:rb.width*k,height:rb.height*k};if(!b.width)return;
+      if(boxes.some(o=>b.x<o.x+o.width&&b.x+b.width>o.x&&b.y<o.y+o.height&&b.y+b.height>o.y))t.remove();else boxes.push(b);});
+  }});
+
+  // ---- insights
+  dash.draw('insights',(el)=>{const r=row0('destaques');el.replaceChildren();if(!r){const st=dash.data('destaques').status;if(st==='error'){const li=document.createElement('li');li.textContent='Não foi possível calcular os insights.';el.append(li);}return;}
+    const add=(cls,parts)=>{const li=document.createElement('li');li.className=cls;parts.forEach(p=>li.append(typeof p==='string'?document.createTextNode(p):p));el.append(li);};
+    const S=(f,fm)=>span(fmt(r[f],fm),'destaques',f);
+    if(r.melhor_campanha){add('g',[r.unica?'Única campanha com volume para o ranking: ':'Melhor desempenho: ',S('melhor_campanha'),' (',r.melhor_plataforma,' · ',r.melhor_marca,', início ',r.melhor_inicio,') — CPL de ',S('melhor_cpl','brl2'),' e custo por venda de ',S('melhor_custo_venda','brl0'),
+        ...(r.melhor_vs_media?[', ',S('melhor_vs_media','x1'),' mais eficiente que a média do período.']:['.'])]);
+      if(r.pior_campanha)add('r',['Pior desempenho: ',S('pior_campanha'),' (',r.pior_plataforma,' · ',r.pior_marca,') — ',S('pior_investimento','brl0'),' investidos, CPL de ',S('pior_cpl','brl2'),' e ',S('pior_vendas','int'),' venda(s) atribuída(s). As 5 piores somam ',S('pior5_investimento','brl0'),' para ',S('pior5_vendas','int'),' vendas: candidatas a pausa ou revisão de criativo/segmentação.']);}
+    if(r.melhores_pct_vendas!=null)add('g',['As 5 melhores campanhas trazem ',S('melhores_pct_vendas','pct1'),' das vendas atribuídas com ',S('melhores_pct_investimento','pct1'),' do investimento — espaço para realocar verba para elas.']);
+    if(r.plat_melhor)add('',['Por plataforma, ',S('plat_melhor'),' tem o menor custo por venda (',S('plat_melhor_custo_venda','brl0'),') e ',S('plat_pior'),' o maior (',S('plat_pior_custo_venda','brl0'),').']);
+    if(r.marca_melhor)add('',['Entre as marcas com volume, ',S('marca_melhor'),' tem o lead mais barato (',S('marca_melhor_cpl','brl2'),') e ',S('marca_pior'),' o mais caro (',S('marca_pior_cpl','brl2'),').']);
+    if(r.sem_rastreio_investimento>0)add('w',[S('sem_rastreio_investimento','brl0'),' (',S('sem_rastreio_pct','pct1'),' do investimento) foram para ',S('sem_rastreio_n','int'),' campanhas sem nenhum lead com UTM no CRM — sobretudo WhatsApp e impulsionamento. Sem rastreio, não dá para medir retorno: vale padronizar UTMs/tags nessas campanhas.']);
+    if(r.sem_custo_leads>0)add('w',[S('sem_custo_leads','int'),' leads e ',S('sem_custo_vendas','int'),' vendas vieram de campanhas sem custo na base de mídia, então o custo dessas conversões não aparece aqui.']);
+    if(r.top5_pct_investimento!=null)add('',['Concentração: as 5 campanhas de maior verba levam ',S('top5_pct_investimento','pct1'),' do investimento e geram ',S('top5_pct_vendas','pct1'),' das vendas atribuídas.']);
+  });
+
+  // ---- tabelas de corte
+  function cutTable(el,src,key,opts){const d=dash.data(src);el.replaceChildren();if(d.status!=='ok'){if(d.status==='error'){const tr=el.insertRow();const td=tr.insertCell();td.colSpan=7;td.textContent='Falha ao carregar.';}return;}
+    const rows=d.data;const tot=rows.reduce((s,r)=>s+r.investimento,0);
+    const ranked=rows.filter(r=>r.custo_venda!=null&&r.investimento>0).sort((a,b)=>a.custo_venda-b.custo_venda);
+    const best=ranked.length>1?ranked[0][key]:null,worst=ranked.length>1?ranked[ranked.length-1][key]:null;
+    rows.forEach(r=>{const tr=el.insertRow();tr.dataset.key=encodeURIComponent(r[key]);
+      const c0=tr.insertCell();c0.className='l';c0.textContent=r[key];
+      const ci=tr.insertCell();ci.textContent=fmt(r.investimento,'brlshort');if(opts.bar&&tot){const b=document.createElement('span');b.className='bar';b.style.width=Math.max(2,60*r.investimento/tot)+'px';ci.append(b);}
+      tr.insertCell().textContent=fmt(r.leads,'int');tr.insertCell().textContent=fmt(r.cpl,'brl2');tr.insertCell().textContent=fmt(r.vendas,'int');
+      const cv=tr.insertCell();cv.textContent=fmt(r.custo_venda,'brl0');if(r[key]===best)cv.className='bi-good';if(r[key]===worst)cv.className='bi-bad';
+      if(opts.conv)tr.insertCell().textContent=fmt(r.conv,'pct2');});}
+  dash.draw('tab-plat',el=>cutTable(el,'por_plataforma','plataforma',{conv:true}));
+  dash.draw('tab-marca',el=>cutTable(el,'por_marca','marca',{bar:true}));
+
+  // ---- semanal
+  const fmtW=s=>s.slice(8,10)+'/'+s.slice(5,7);
+  function weekChart(el,made,kind){const d=dash.data('semanal');[...el.querySelectorAll('svg,.bi-msg')].forEach(n=>n.remove());el.append(made.tip);
+    if(d.status!=='ok'||!d.data.length){if(d.status==='error'||d.status==='ok'){const p=document.createElement('p');p.className='bi-msg bi-muted';p.textContent=d.status==='ok'?'Sem dados no filtro.':'Falha ao carregar.';el.append(p);}return;}
+    const rows=d.data;const W=Math.max(280,el.clientWidth),Hh=210,m={t:10,r:kind==='cpl'?56:12,b:28,l:56};
+    const x=d3.scaleBand().domain(rows.map(r=>r.semana)).range([m.l,W-m.r]).padding(0.25);
+    const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${Hh}`).attr('role','img');
+    const every=Math.ceil(rows.length/Math.max(2,Math.floor((W-m.l-m.r)/48)));
+    const xa=d3.axisBottom(x).tickFormat((v,i)=>i%every?'':fmtW(v)).tickSizeOuter(0);
+    const tip=made.tip;
+    const show=(ev,r)=>{tip.replaceChildren();const t=document.createElement('b');t.textContent='Semana de '+fmtW(r.semana);tip.append(t);
+      [['Investimento: ',fmt(r.investimento,'brl0')],['Leads: ',fmt(r.leads,'int')],['Vendas: ',fmt(r.vendas,'int')],['CPL: ',fmt(r.cpl,'brl2')],['Custo/venda: ',fmt(r.custo_venda,'brl0')]].forEach(([a,b])=>{const dv=document.createElement('div');dv.textContent=a+b;tip.append(dv);});
+      const box=el.getBoundingClientRect();let px=ev.clientX-box.left+12;if(px+tip.offsetWidth>box.width)px=Math.max(0,px-tip.offsetWidth-24);tip.style.left=px+'px';tip.style.top='8px';tip.style.opacity='1';};
+    if(kind==='inv'){svg.attr('aria-label','Barras com o investimento por semana');
+      const y=d3.scaleLinear().domain([0,d3.max(rows,r=>r.investimento)||1]).nice().range([Hh-m.b,m.t]);
+      svg.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W-m.l-m.r)).tickFormat('')).call(g=>g.select('.domain').remove());
+      svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(v=>'R$ '+d3.format('~s')(v)));
+      svg.append('g').attr('class','axis').attr('transform',`translate(0,${Hh-m.b})`).call(xa);
+      svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',r=>x(r.semana)).attr('width',x.bandwidth()).attr('y',r=>y(r.investimento)).attr('height',r=>y(0)-y(r.investimento))
+        .style('fill',dash.colors[0]).attr('rx',2).on('mousemove',show).on('click',show).on('mouseleave',()=>{tip.style.opacity='0';});}
+    else{svg.attr('aria-label','Linhas com CPL e custo por venda por semana');
+      const y=d3.scaleLinear().domain([0,d3.max(rows,r=>r.cpl||0)||1]).nice().range([Hh-m.b,m.t]);
+      const y2=d3.scaleLinear().domain([0,d3.max(rows,r=>r.custo_venda||0)||1]).nice().range([Hh-m.b,m.t]);
+      svg.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W-m.l-m.r)).tickFormat('')).call(g=>g.select('.domain').remove());
+      svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(v=>'R$ '+d3.format(',.0f')(v)));
+      svg.append('g').attr('class','axis').attr('transform',`translate(${W-m.r},0)`).call(d3.axisRight(y2).ticks(4).tickFormat(v=>'R$ '+d3.format('~s')(v)));
+      svg.append('g').attr('class','axis').attr('transform',`translate(0,${Hh-m.b})`).call(xa);
+      const cx=r=>x(r.semana)+x.bandwidth()/2;
+      const l1=d3.line().defined(r=>r.cpl!=null).x(cx).y(r=>y(r.cpl)),l2=d3.line().defined(r=>r.custo_venda!=null).x(cx).y(r=>y2(r.custo_venda));
+      svg.append('path').attr('d',l1(rows)).style('fill','none').style('stroke',dash.colors[0]).style('stroke-width',2);
+      svg.append('path').attr('d',l2(rows)).style('fill','none').style('stroke',dash.colors[1]).style('stroke-width',2).attr('stroke-dasharray','5 3');
+      svg.append('g').selectAll('circle').data(rows.filter(r=>r.cpl!=null)).join('circle').attr('cx',cx).attr('cy',r=>y(r.cpl)).attr('r',3).style('fill',dash.colors[0]);
+      svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',r=>x(r.semana)).attr('width',x.bandwidth()).attr('y',m.t).attr('height',Hh-m.b-m.t).style('fill','transparent')
+        .on('mousemove',show).on('click',show).on('mouseleave',()=>{tip.style.opacity='0';});}}
+  const wk=kind=>({mount(){const tip=document.createElement('div');tip.className='bi-tip';return{tip};},update(el,made){weekChart(el,made,kind);}});
+  dash.draw('wk-invest',wk('inv'));dash.draw('wk-cpl',wk('cpl'));
+  dash.draw('accent',el=>{el.style.background=dash.colors[0];});
+  dash.draw('leg-a',el=>{el.style.background=dash.colors[0];});
+  dash.draw('leg-b',el=>{el.style.background=dash.colors[1];});
+
+  // ---- tabela principal
+  window.BI_SORT={key:'ordem',dir:1};window.BI_SHOW='todas';
+  document.querySelectorAll('#tbl th.sort').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.sort;const s=window.BI_SORT;
+    if(s.key===k)s.dir=-s.dir;else{s.key=k;s.dir=['campanha','plataforma','marca','ordem','inicio','cpl','custo_venda'].includes(k)?1:-1;}
+    document.querySelectorAll('#tbl th.sort').forEach(h=>h.removeAttribute('aria-sort'));th.setAttribute('aria-sort',s.dir>0?'ascending':'descending');dash.draw('tabela');}));
+  document.querySelectorAll('[data-show]').forEach(b=>b.addEventListener('click',()=>{window.BI_SHOW=b.dataset.show;
+    document.querySelectorAll('[data-show]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));dash.draw('tabela');}));
+  dash.draw('tabela',(tb)=>{const d=dash.data('ranking');tb.replaceChildren();
+    if(d.status!=='ok'){if(d.status==='error'){const td=tb.insertRow().insertCell();td.colSpan=15;td.textContent='Falha ao carregar as campanhas.';}return;}
+    const f={todas:()=>true,rank:r=>!!r.posicao,sem:r=>r.classe==='Sem lead rastreado',semcusto:r=>r.classe==='Sem custo na base'}[window.BI_SHOW]||(()=>true);
+    const s=window.BI_SORT;const rows=d.data.filter(f).sort((a,b)=>{const va=a[s.key],vb=b[s.key];if(va==null&&vb==null)return 0;if(va==null)return 1;if(vb==null)return -1;
+      return (typeof va==='string'?va.localeCompare(vb,'pt-BR'):va-vb)*s.dir;});
+    const maxI=d3.max(rows,r=>r.investimento)||1;
+    rows.forEach(r=>{const tr=tb.insertRow();tr.className=r.classe;tr.dataset.key=encodeURIComponent(r.campanha);
+      const c=(t,cls)=>{const td=tr.insertCell();td.textContent=t;if(cls)td.className=cls;return td;};
+      const cn=c(r.campanha,'cn');cn.title=r.campanha;
+      const ct=tr.insertCell();ct.className='l';const tg=document.createElement('span');tg.className='bi-tag '+(['Melhor','Pior','Intermediária'].includes(r.classe)?r.classe:'other');tg.textContent=r.posicao?(r.classe+' · '+r.posicao+'º'):r.classe;ct.append(tg);
+      c(r.plataforma,'l');c(r.marca,'l');c(r.inicio_txt);c(r.tipo,'l');c(r.status,'l');
+      const ci=c(fmt(r.investimento,'brl0'));const b=document.createElement('span');b.className='bar';b.style.width=Math.max(2,40*r.investimento/maxI)+'px';ci.append(b);
+      c(fmt(r.ctr,'pct2'));c(fmt(r.leads,'int'));c(fmt(r.cpl,'brl2'));c(fmt(r.vendas,'int'));c(fmt(r.custo_venda,'brl0'));c(fmt(r.conv,'pct2'));c(fmt(r.conv_plataforma,'int'));});
+    if(!rows.length){const td=tb.insertRow().insertCell();td.colSpan=15;td.textContent='Nenhuma campanha neste recorte.';}});
+})();
+</script>
+
+<script>
+(function(){
+  const P=window.BI_P, H=window.BI_H, div=H.div;
+  const GR=['Meia parcela (50%)','Fácil (70%)','Normal (100%)','Acelera Aí'];
+  const filtV=(rows,p)=>rows.filter(r=>r.data>=p.inicio&&r.data<=p.fim&&p.plataformas.includes(r.plataforma)&&(!p.marca||r.marca===p.marca));
+  const ESPEC={'Meia parcela (50%)':'Meia parcela (50%)'};
+  function mix(rows){const o={vendas:rows.length,credito:0,g:[0,0,0,0,0],promo:0,anunciado:0,espec:0};
+    for(const r of rows){o.credito+=r.credito||0;const i=GR.indexOf(r.plano_grupo);o.g[i<0?4:i]++;if(r.promocional)o.promo++;
+      if(ESPEC[r.oferta_midia]){o.espec++;if(ESPEC[r.oferta_midia]===r.plano_grupo)o.anunciado++;}}
+    const n=o.vendas;return{vendas:n,credito:Math.round(o.credito),ticket:div(o.credito,n),pct_50:div(o.g[0],n),pct_70:div(o.g[1],n),pct_normal:div(o.g[2],n),pct_acelera:div(o.g[3],n),pct_outros:div(o.g[4],n),
+      pct_promo:div(o.promo,n),vendas_oferta_especifica:o.espec,pct_anunciado:div(o.anunciado,o.espec),
+      n_50:o.g[0],n_70:o.g[1],n_normal:o.g[2],n_acelera:o.g[3],n_outros:o.g[4],n_outros_ac:o.g[3]+o.g[4],pct_outros_ac:div(o.g[3]+o.g[4],n)};}
+  const groupBy=(rows,key)=>{const m=new Map();for(const r of rows){const k=r[key];if(!m.has(k))m.set(k,[]);m.get(k).push(r);}return m;};
+
+  dash.calc('planos_kpis',{inputs:['vendas_plano'],title:'Mix de planos das vendas atribuídas',description:'Participação de cada grupo de plano (NM_Plano_Venda do Newcon) nas vendas atribuídas aos leads de mídia, com os filtros do topo.',
+    fn:(vendas_plano)=>[mix(filtV(vendas_plano,P()))]});
+  dash.calc('planos_por_campanha',{inputs:['vendas_plano'],title:'Planos vendidos por campanha',description:'Cotas vendidas em cada grupo de plano, por campanha, com os filtros do topo.',
+    fn:(vendas_plano)=>{const m=groupBy(filtV(vendas_plano,P()).filter(r=>!r.campanha.startsWith('(sem')),'campanha');return[...m.entries()].map(([k,l])=>Object.assign({campanha:k,plataforma:l[0].plataforma},mix(l)));}});
+  dash.calc('planos_campanha',{inputs:['planos_por_campanha','ranking'],title:'Mix de planos por campanha',description:'As 12 campanhas com mais cotas vendidas no recorte, com leads (do ranking), conversão e cotas por grupo de plano.',
+    fn:(planos_por_campanha,ranking)=>{const leads=new Map(ranking.map(r=>[r.campanha,r.leads]));
+      return planos_por_campanha.map(r=>{const ld=leads.get(r.campanha)??null;return Object.assign({},r,{leads:ld,conv:ld?div(r.vendas,ld):null});}).sort((a,b)=>b.vendas-a.vendas).slice(0,12);}});
+  dash.calc('planos_campanha_resumo',{inputs:['planos_campanha','planos_kpis'],title:'Resumo das 12 campanhas',description:'Soma de leads e cotas das 12 campanhas com mais vendas, conversão, cotas por grupo de plano, ticket médio e participação no total de vendas atribuídas.',
+    fn:(planos_campanha,planos_kpis)=>{const s=k=>planos_campanha.reduce((t,r)=>t+(r[k]||0),0);const v=s('vendas'),ld=s('leads'),tot=((planos_kpis||[])[0]||{}).vendas;
+      return[{campanhas:planos_campanha.length,leads:ld,vendas:v,conv:div(v,ld),n_50:s('n_50'),n_70:s('n_70'),n_normal:s('n_normal'),n_outros_ac:s('n_outros_ac'),
+        pct_50:div(s('n_50'),v),pct_70:div(s('n_70'),v),pct_normal:div(s('n_normal'),v),pct_outros_ac:div(s('n_outros_ac'),v),ticket:div(s('credito'),v),pct_total:div(v,tot)}];}});
+  const inativo=n=>/^desligad|sem atribui/i.test(n);
+  dash.calc('atendentes',{inputs:['leads_atendente','vendas_plano'],title:'Conversão por atendente do CRM',description:'Leads recebidos por atendente no SWR e vendas registradas no SWR por atendente (mix de planos pelo Newcon). Ranking entre atendentes ativos com pelo menos 150 leads: 5 melhores e 5 piores em conversão.',
+    fn:(leads_atendente,vendas_plano)=>{const p=P();const L=new Map(),VS=new Map();for(const r of filtV(leads_atendente,p)){L.set(r.atendente,(L.get(r.atendente)||0)+r.leads);VS.set(r.atendente,(VS.get(r.atendente)||0)+(r.vendas||0));}
+      const V=groupBy(filtV(vendas_plano,p),'atendente');
+      const rows=[...L.entries()].filter(([k,n])=>n>=30).map(([k,n])=>{const mx=mix(V.get(k)||[]);const vs=VS.get(k)||0;return Object.assign({atendente:k,leads:n},mx,{vendas:vs,cotas_newcon:mx.vendas,conv:div(vs,n),inativo:inativo(k)});});
+      const el=rows.filter(r=>!r.inativo&&r.leads>=150).sort((a,b)=>b.conv-a.conv);const k=Math.min(5,Math.floor(el.length/2));
+      el.forEach((r,i)=>{r.posicao=i+1;r.classe=i<k?'Melhor':(i>=el.length-k?'Pior':'Intermediária');});
+      rows.forEach(r=>{if(!r.classe){r.classe=r.inativo?'Desligado / sem atribuição':'Abaixo de 150 leads';r.posicao=null;}});
+      const ord={'Melhor':0,'Intermediária':1,'Pior':2,'Abaixo de 150 leads':3,'Desligado / sem atribuição':4};
+      return rows.sort((a,b)=>ord[a.classe]-ord[b.classe]||(a.posicao&&b.posicao?a.posicao-b.posicao:b.leads-a.leads));}});
+  dash.calc('atendentes_resumo',{inputs:['atendentes'],title:'Leads com atendente desligado ou sem atribuição',description:'Soma dos leads do recorte cujo atendente no SWR está como desligado ou sem atribuição.',
+    fn:(atendentes)=>{const t=atendentes.reduce((s,r)=>s+r.leads,0),x=atendentes.filter(r=>r.inativo).reduce((s,r)=>s+r.leads,0);return[{leads_inativos:x,pct_inativos:div(x,t)}];}});
+  dash.calc('criativos_publico',{inputs:['criativos_dia','criativos','campanhas'],title:'Criativos com mais público',description:'Os 10 criativos Meta e TikTok com mais cliques no período, plataformas e marca filtrados.',
+    fn:(criativos_dia,criativos,campanhas)=>{const p=P();const mk=new Map(campanhas.map(c=>[c.campanha,c.marca]));
+      const cad=new Map(criativos.filter(c=>p.plataformas.includes(c.plataforma)&&(!p.marca||mk.get(c.campanha)===p.marca)).map(c=>[c.id,c]));const m=new Map();
+      for(const r of criativos_dia){if(r.data<p.inicio||r.data>p.fim)continue;const c=cad.get(r.id);if(!c)continue;let o=m.get(r.id);
+        if(!o){o={id:r.id,criativo:c.criativo,campanha:c.campanha,plataforma:c.plataforma,oferta:c.oferta||'—',investimento:0,impressoes:0,cliques:0};m.set(r.id,o);}
+        o.investimento+=r.investimento;o.impressoes+=r.impressoes;o.cliques+=r.cliques;}
+      return[...m.values()].map(o=>Object.assign(o,{investimento:Math.round(o.investimento*100)/100,ctr:div(o.cliques,o.impressoes)})).sort((a,b)=>b.cliques-a.cliques).slice(0,10);}});
+
+  const fmt=window.BI_fmt;
+  const segCol=i=>i<4?dash.colors[i]:'var(--cds-chart-muted)';
+  function mixBar(r){const w=document.createElement('div');w.className='bi-mix';const v=[r.pct_50,r.pct_70,r.pct_normal,r.pct_acelera,r.pct_outros];
+    const lab=['Meia parcela','Fácil 70%','Normal','Acelera Aí','Outros'];
+    v.forEach((x,i)=>{if(!x)return;const s=document.createElement('span');s.style.width=(x*100)+'%';s.style.background=segCol(i);s.title=lab[i]+': '+fmt(x,'pct1');w.append(s);});
+    const box=document.createElement('div');box.append(w);
+    const nc=r.cotas_newcon!=null?r.cotas_newcon:r.vendas;if(!nc){w.classList.add('empty');w.textContent=r.vendas?'sem plano no Newcon':'sem vendas';return box;}
+    const cap=document.createElement('div');cap.className='bi-mix-cap';const ab=['Plano 50','Plano 70','Normal','Acelera Aí','Outros'];let first=true;
+    v.forEach((x,i)=>{if(!x)return;if(!first)cap.append(' · ');first=false;const it=document.createElement('span');it.className='it';const dot=document.createElement('i');dot.style.background=segCol(i);
+      const t=document.createElement('strong');t.textContent=ab[i]+':';it.append(dot,t,' '+Math.round(x*100)+'%');cap.append(it);});box.append(cap);return box;}
+  window.BI_mixBar=mixBar;
+  function tbl(tb,src,cols,key,colspan,extra){const d=dash.data(src);tb.replaceChildren();
+    if(d.status!=='ok'){if(d.status==='error'){const td=tb.insertRow().insertCell();td.colSpan=colspan;td.textContent='Falha ao carregar.';}return;}
+    if(!d.data.length){const td=tb.insertRow().insertCell();td.colSpan=colspan;td.textContent='Sem vendas neste recorte.';return;}
+    d.data.forEach(r=>{const tr=tb.insertRow();tr.dataset.key=encodeURIComponent(r[key]);if(extra)extra(tr,r);
+      cols.forEach(([f,fm,cls])=>{const td=tr.insertCell();if(cls)td.className=cls;if(fm==='mix')td.append(mixBar(r));else if(typeof fm==='function')fm(td,r);else td.textContent=fm?fmt(r[f],fm):(r[f]??'—');});});}
+  dash.draw('sw',el=>{const i=+el.dataset.i;el.style.background=dash.colors[i];});
+  const cnt=f=>(td,r)=>{td.textContent=fmt(r[f],'int');const mx=Math.max(r.n_50,r.n_70,r.n_normal,r.n_outros_ac);if(!r[f])td.classList.add('zero');else if(r[f]===mx)td.classList.add('top');};
+  dash.draw('tab-mixcamp',tb=>tbl(tb,'planos_campanha',[['campanha',(td,r)=>{td.textContent=r.campanha;td.title=r.campanha+' · '+r.plataforma;},'l cn'],['leads','int'],['vendas','int'],['conv','pct2'],
+    ['n_50',cnt('n_50')],['n_70',cnt('n_70')],['n_normal',cnt('n_normal')],['n_outros_ac',cnt('n_outros_ac')],['mix','mix','l w-mix'],['ticket','brlshort']],'campanha',10));
+  dash.draw('tab-atend',tb=>tbl(tb,'atendentes',[['atendente',null,'l cn'],['classe',(td,r)=>{const t=document.createElement('span');t.className='bi-tag '+(['Melhor','Pior','Intermediária'].includes(r.classe)?r.classe:'other');t.textContent=r.posicao?(r.classe+' · '+r.posicao+'º'):r.classe;td.append(t);},'l'],
+    ['leads','int'],['vendas','int'],['conv','pct2'],['ticket','brlshort'],['mix','mix','l w-mix'],['pct_normal','pct1']],'atendente',8,(tr,r)=>{tr.className=r.classe;}));
+  dash.draw('atend-nota',el=>{const d=dash.data('atendentes_resumo');const r=d.status==='ok'&&d.data[0];el.replaceChildren();if(!r||!r.leads_inativos)return;
+    const b=document.createElement('b');b.dataset.source='atendentes_resumo';b.dataset.field='leads_inativos';b.dataset.row='0';b.textContent=fmt(r.leads_inativos,'int');
+    const c=document.createElement('b');c.dataset.source='atendentes_resumo';c.dataset.field='pct_inativos';c.dataset.row='0';c.textContent=fmt(r.pct_inativos,'pct1');
+    el.append(b,' leads (',c,') estão com atendente desligado ou sem atribuição no SWR. Eles aparecem no fim da tabela e não entram no ranking.');});
+  dash.draw('tab-crpub',tb=>{const pp=dash.data('planos_por_campanha');const pm=new Map(pp.status==='ok'?pp.data.map(x=>[x.campanha,x]):[]);
+    tbl(tb,'criativos_publico',[['criativo',(td,r)=>{td.textContent=r.criativo;td.title=r.criativo+' · '+r.campanha+' · '+r.plataforma;},'l cn'],['cliques','short'],['ctr','pct2'],['investimento','brlshort'],['oferta',null,'l'],
+      ['plano',(td,r)=>{const x=pm.get(r.campanha);if(x&&x.vendas)td.append(mixBar(x));else td.textContent='sem cotas atribuídas';},'l w-mix']],'id',6);});
+})();
+</script>
