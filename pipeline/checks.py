@@ -24,6 +24,17 @@ for p in glob.glob(src + '*.xlsx'):
         for sh in wb.sheet_names:
             if wb.get_sheet_by_name(sh).height >= 1048576: erros.append(f'{os.path.basename(p)} ({sh}) atingiu o limite de linhas do Excel')
     except Exception as e: erros.append(f'não consegui ler {os.path.basename(p)}: {e}')
+# Kawasaki (CKB) na Meta: leads de campanhas pagas sem investimento na exportação indicam que a conta das
+# campanhas de Lead ficou fora da aba Meta Ads. Acima de 5% dos leads, não publica (o CPL sairia errado).
+ck = F[(F.plataforma == 'Meta') & (F.marca == 'Kawasaki (CKB)')]
+ckc = ck.groupby('campanha')[['investimento', 'leads']].sum()
+sem_custo = int(ckc[(ckc.investimento == 0)].leads.sum()); tot_ck = int(ckc.leads.sum())
+if tot_ck and sem_custo / tot_ck > 0.05:
+    erros.append(f'Kawasaki/Meta: {sem_custo} de {tot_ck} leads em campanhas sem investimento na aba Meta Ads (falta a conta das campanhas de Lead da CKB?)')
+for mes, g in ck.assign(mes=ck.data.str[:7]).groupby('mes'):
+    gc = g.groupby('campanha')[['investimento', 'leads']].sum(); l = gc.leads.sum()
+    if l >= 1000 and gc[gc.investimento == 0].leads.sum() / l > 0.05:
+        erros.append(f'Kawasaki/Meta {mes}: mais de 5% dos leads em campanhas sem investimento na aba Meta Ads')
 paid = F[F.plataforma != 'Orgânicos']
 print(json.dumps({'fim': F.data.max(), 'investimento': round(float(paid.investimento.sum())), 'leads': int(paid.leads.sum()),
                   'vendas_total': int(F.vendas.sum()), 'vendas_pagas': int(paid.vendas.sum()), 'erros': erros}, ensure_ascii=False))

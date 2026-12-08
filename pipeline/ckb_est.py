@@ -1,9 +1,5 @@
 """Kawasaki (CKB) na Meta.
-1) Investimento estimado das campanhas de Lead da CKB, que não vêm na exportação da aba Meta
-   (a exportação traz só a conta "CKB - WhatsApp").
-   - Dias cobertos pelo Report Mídia Periódico (Base Mídia Nov): falta = mídia líquida CKB/Meta do report - aba Meta (contas CKB).
-   - Demais dias: leads das campanhas de Lead × CPL de referência (medido nos dias do report).
-   - Rateio diário entre as campanhas de Lead pela participação nos leads do dia.
+1) Investimento: sempre o real da exportação do Meta (sem estimativa; ver checks.py).
 2) Leads de WhatsApp (sem UTM) atendidos pela equipe CKB e as vendas atribuídas a eles.
 """
 import pandas as pd, numpy as np, unicodedata, json, os
@@ -13,30 +9,14 @@ s = pd.read_pickle('swr_full.pkl'); a = pd.read_pickle('att_full.pkl')
 in_media = set(m.campaign.str.strip())
 lc = lambda c: str(c).lower()
 is_lead = lambda c: ('ckb' in lc(c)) and ('auto-compras' not in lc(c)) and ('autocompras' not in lc(c)) and (c not in in_media)
+# Sem estimativa: o investimento de cada campanha é sempre o valor real da exportação do Meta.
+# (A versão anterior completava o custo com leads × CPL de referência, o que dava o mesmo CPL (~R$ 7) para todas
+#  as campanhas e distorcia a comparação. Se a exportação deixar de trazer a conta das campanhas de Lead da CKB,
+#  a conferência em checks.py barra a publicação em vez de inventar custo.)
 f['spend_est'] = 0.0
-mask = (f.platform == 'Meta') & (f.brand == 'Kawasaki (CKB)') & f.campaign.map(is_lead) & (f.spend == 0)
-Ld = f[mask].groupby('date').leads.sum()
-ckacc = m[m.account_name.fillna('').str.contains('CKB')].groupby('date').c.sum()
-if os.path.exists(REP):
-    r = pd.read_excel(REP, sheet_name='Base Mídia Nov', engine='calamine'); r['Data'] = pd.to_datetime(r.Data)
-    rep = r[(r['Marca report'] == 'CKB') & (r.Plataforma == 'Meta')].groupby('Data')['Mídia líquida'].sum()
-else:  # cópia dos valores diários CKB/Meta do Report Mídia Periódico de novembro
-    rc = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ckb_report_nov.csv'), parse_dates=['data'])
-    rep = rc.set_index('data').midia_liquida
-rep = rep[rep > 0]
-miss_real = (rep - ckacc.reindex(rep.index).fillna(0)).clip(lower=0)
-cpl = float(miss_real.sum() / Ld.reindex(rep.index).fillna(0).sum())
-days = sorted(set(Ld.index) | set(miss_real.index))
-miss = pd.Series({dt: (miss_real[dt] if dt in miss_real.index else Ld.get(dt, 0) * cpl) for dt in days})
-miss = miss[miss.index <= f.date.max()]
-sub = f[mask].copy()
-sub['share'] = sub.leads / sub.groupby('date').leads.transform('sum')
-sub['spend_est'] = sub.share.fillna(0) * sub.date.map(miss).fillna(0)
-f.loc[sub.index, 'spend_est'] = sub.spend_est.values
 f.to_pickle('fact.pkl')
-estc = set(sub.campaign[sub.spend_est > 0])
-d.loc[d.campaign.isin(estc), 'type'] = 'Lead (custo estimado)'
-d['spend_est_flag'] = d.campaign.isin(estc)
+estc = set(); cpl = 0.0
+d['spend_est_flag'] = False
 d.to_pickle('dim.pkl')
 # Conferência com outubro (Base Out do report de outubro: frente CKB = Meta + TikTok)
 t = pd.read_pickle('t_fix.pkl')
@@ -61,8 +41,8 @@ wv = aw.groupby('date').agg(v=('NUMERO_PROPOSTA', 'nunique'), c=('VALOR_BEM', 's
 dd = sorted(set(wl.index) | set(wv.index))
 rows = [{'data': x.strftime('%Y-%m-%d'), 'leads': int(wl.get(x, 0)), 'vendas': int(wv.v.get(x, 0)), 'credito': round(float(wv.c.get(x, 0)), 0)} for x in dd]
 json.dump({'rows': rows}, open('whats_ckb.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-ref = [{'cpl_ref': round(cpl, 2), 'real_ini': rep.index.min().strftime('%Y-%m-%d'), 'real_fim': rep.index.max().strftime('%Y-%m-%d'),
+ref = [{'cpl_ref': None, 'real_ini': None, 'real_fim': None,
         'out_estimado': round(oct_est, 0), 'out_relatorio': 307371.32, 'campanhas_estimadas': len(estc)}]
 json.dump({'rows': ref}, open('ckb_ref.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-print('CPL ref', round(cpl, 2), 'estimado total', round(f.spend_est.sum()), 'real dias', len(rep), 'campanhas', len(estc),
+print('sem custo estimado;',
       'out est', round(oct_est), 'whats leads', int(wl.sum()), 'vendas', int(wv.v.sum()))
