@@ -14,6 +14,15 @@ for d,cols,money,cpm,dsmax,nm in [(g,['impressions','clicks'],'cost','average_cp
         for c in cols: d[c]=d[c]/10
         d['c'],d['ds']=fix(d,money,dsmax,[(cpm,'impressions',1000,4),('cpc','clicks',1,4)]); print(nm,'correção de decimais aplicada')
 g=g.reset_index(drop=True)
+if 'cost_per_conversion' not in g.columns:
+    # layout novo: custo por conversão = cost / conversions; conversions já vem com decimais corretos
+    # (conversion_value é cálculo derivado e é ignorada)
+    g['conversions']=g.conversions.fillna(0).astype(float)
+    g['conv']=g.conversions.clip(lower=0); g['conv2']=g.conv
+    print('Google conversões lidas direto de conversions (sem cost_per_conversion)')
+    g.to_pickle('g_fix.pkl'); m.to_pickle('m_fix.pkl'); t.to_pickle('t_fix.pkl')
+    for n,d in [('G',g),('M',m),('T',t)]: print(n,d.date.min().date(),d.date.max().date(),'spend',round(d.c.sum()))
+    sys.exit(0)
 est=g.c/(g.cost_per_conversion/1e4)
 cands=np.stack([g.conversions/10**d for d in range(7)],1)
 with np.errstate(all='ignore'): err=np.abs(np.log10(cands/est.values[:,None]))
