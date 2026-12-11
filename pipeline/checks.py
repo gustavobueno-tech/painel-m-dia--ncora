@@ -35,7 +35,13 @@ for mes, g in ck.assign(mes=ck.data.str[:7]).groupby('mes'):
     gc = g.groupby('campanha')[['investimento', 'leads']].sum(); l = gc.leads.sum()
     if l >= 1000 and gc[gc.investimento == 0].leads.sum() / l > 0.05:
         erros.append(f'Kawasaki/Meta {mes}: mais de 5% dos leads em campanhas sem investimento na aba Meta Ads')
+avisos = []
+try:
+    fl = json.load(open('newcon_filtro.json'))
+    if fl['coluna'] is None: avisos.append(f"Newcon sem a coluna cd_comissionado: não deu para retirar o(s) código(s) {', '.join(fl['codigos'])}")
+    else: avisos.append(f"Newcon: {fl['removidas']} linha(s) do cd_comissionado {', '.join(fl['codigos'])} retiradas")
+except FileNotFoundError: pass
 paid = F[F.plataforma != 'Orgânicos']
 print(json.dumps({'fim': F.data.max(), 'investimento': round(float(paid.investimento.sum())), 'leads': int(paid.leads.sum()),
-                  'vendas_total': int(F.vendas.sum()), 'vendas_pagas': int(paid.vendas.sum()), 'erros': erros}, ensure_ascii=False))
+                  'vendas_total': int(F.vendas.sum()), 'vendas_pagas': int(paid.vendas.sum()), 'erros': erros, 'avisos': avisos}, ensure_ascii=False))
 sys.exit(1 if erros else 0)
