@@ -1,20 +1,24 @@
 """Liga vendas a leads pela semelhança do nome, para as vendas que o telefone não ligou.
 
 Regras (conservadoras, para não ligar a venda à pessoa errada):
-- nomes sem acento, em maiúsculas, sem DE/DA/DO/DAS/DOS/E;
-- o primeiro nome precisa ser igual ou quase igual (erro de digitação, ex.: WELINGTON x WELLINGTON);
-- nome completo parecido (token_sort ≥ 92), ou um nome contido no outro (sobrenome do meio
-  omitido) com o último sobrenome igual ou quase igual e pelo menos 3 palavras no nome mais curto;
+- nomes sem acento, em maiúsculas, sem DE/DA/DO/DAS/DOS/E e sem letras soltas;
+- comparação palavra por palavra: o primeiro nome e o último sobrenome têm que bater, e todas as
+  palavras do nome mais curto têm que estar no mais longo, na mesma ordem (pode faltar sobrenome do
+  meio, ex.: JOAO PEDRO SILVA x JOAO PEDRO COSTA SILVA);
+- "bater" = igual ou com 1 erro de digitação (SOUZA/SOUSA, CESAR/CEZAR, WELINGTON/WELLINGTON), no
+  máximo 1 erro no nome todo, só em palavras de 5+ letras, mesma inicial e nunca troca de gênero
+  (DANIEL/DANIELA, ALEXSANDRO/ALEXSANDRA);
+- nome com palavra repetida (JOSE JOSE SANTOS) não liga;
+- nome mais curto com 2 palavras: só liga se o outro também tiver 2 e forem idênticos;
 - o nome do lead tem que ser de uma única pessoa (telefone) em toda a base de leads;
-- nomes com só 2 palavras: só ligam se forem praticamente iguais (≥ 97) e esse nome aparecer
-  para uma única pessoa (telefone) em toda a base de leads;
 - o DDD do telefone tem que ser o mesmo nos dois lados;
 - o lead tem que ter entrado até 120 dias antes da venda (ou até 1 dia depois);
-- se duas pessoas diferentes (telefones diferentes) empatam como mais parecidas, a venda não é ligada.
+- se duas pessoas diferentes (telefones diferentes) ficam igualmente parecidas, a venda não é ligada.
 """
 import re, unicodedata
 import numpy as np, pandas as pd
 from rapidfuzz import fuzz, process
+from rapidfuzz.distance import Levenshtein
 
 PART = {'DE', 'DA', 'DO', 'DAS', 'DOS', 'E', 'D', 'DI', 'DU'}
 
@@ -26,18 +30,35 @@ def norm_nome(x):
     return ' '.join(t)
 
 
+def _palavra_igual(x, y):
+    """0 = igual; 1 = erro de digitação (1 letra trocada/faltando, mesma inicial, palavra com 5+ letras,
+    e não é troca de gênero como DANIEL/DANIELA, ALEXSANDRO/ALEXSANDRA); None = palavras diferentes."""
+    if x == y: return 0
+    if min(len(x), len(y)) < 5 or x[0] != y[0] or Levenshtein.distance(x, y) > 1: return None
+    if x[:-1] == y[:-1] and {x[-1], y[-1]} <= set('AOE'): return None      # ANDRE/ANDREA, DANIEL O/A
+    if (x + 'A' == y) or (y + 'A' == x) or (x + 'E' == y) or (y + 'E' == x): return None   # DANIEL/DANIELA
+    return 1
+
+
 def _aceita(a, b, unico_b):
+    """Compara palavra por palavra. Primeiro nome e último sobrenome têm que bater; todas as palavras
+    do nome mais curto têm que aparecer no mais longo, na mesma ordem; no máximo 1 erro de digitação."""
     ta, tb = a.split(), b.split()
+    if len(set(ta)) < len(ta) or len(set(tb)) < len(tb): return 0.0      # nome com palavra repetida (JOSE JOSE SANTOS)
     if len(ta) < 2 or len(tb) < 2: return 0.0
-    if fuzz.ratio(ta[0], tb[0]) < 88: return 0.0
-    ts = fuzz.token_sort_ratio(a, b)
-    if min(len(ta), len(tb)) == 2 and max(len(ta), len(tb)) == 2:
-        return ts if (ts >= 97 and unico_b) else 0.0
-    if ts >= 92: return ts
-    # um nome contido no outro (sobrenomes omitidos), mesmo último sobrenome
-    if fuzz.ratio(ta[-1], tb[-1]) >= 88 and fuzz.token_set_ratio(a, b) >= 95:
-        if min(len(ta), len(tb)) >= 3: return 90.0
-    return 0.0
+    if len(ta) > len(tb): ta, tb = tb, ta
+    if len(ta) == 2 and len(tb) == 2:
+        return 100.0 if (ta == tb and unico_b) else 0.0
+    if len(ta) < 3 and len(tb) > len(ta): return 0.0                     # nome curto contido num longo: arriscado
+    f = _palavra_igual(ta[0], tb[0]); l = _palavra_igual(ta[-1], tb[-1])
+    if f is None or l is None: return 0.0
+    erros = f + l; k = 1
+    for w in ta[1:-1]:                                                    # palavras do meio, na ordem
+        while k < len(tb) - 1 and _palavra_igual(w, tb[k]) is None: k += 1
+        if k >= len(tb) - 1: return 0.0
+        erros += _palavra_igual(w, tb[k]); k += 1
+    if erros > 1: return 0.0
+    return 100.0 - 4 * erros - 2 * (len(tb) - len(ta))
 
 
 def liga_por_nome(q, s, dias=120, so_nome_unico=True):
@@ -61,7 +82,7 @@ def liga_por_nome(q, s, dias=120, so_nome_unico=True):
             sb = sb[(sb.dn >= qb.dn.min() - pd.Timedelta(days=dias)) & (sb.dn <= qb.dn.max() + pd.Timedelta(days=1))]
             if not len(sb): continue
             un = sb.nm.unique()
-            M = process.cdist(qb.nm.tolist(), un.tolist(), scorer=fuzz.token_set_ratio, score_cutoff=92, workers=-1)
+            M = process.cdist(qb.nm.tolist(), un.tolist(), scorer=fuzz.token_set_ratio, score_cutoff=88, workers=-1)
             qi, ui = np.nonzero(M)
             if not len(qi): continue
             cand = {}

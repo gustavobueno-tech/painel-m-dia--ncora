@@ -8,8 +8,9 @@ LG=json.load(open('ligacao.json')); nf=lambda v:f"{int(v):,}".replace(',','.')
 sw=LG['swr']; nc=LG['newcon']
 lig=('<li><b>Vendas atribuídas:</b> a contagem de vendas vem do SWR (coluna total_vendas_realizadas), na data do registro da venda. '
      'Cada venda é ligada a um lead do SWR cadastrado até 120 dias antes, nesta ordem: (1) mesmo telefone (DDD + número); '
-     '(2) se o telefone não achar, mesmo e-mail; (3) se nenhum dos dois achar, nome parecido (tolera erro de digitação, acento e sobrenome do meio omitido) '
-     'com o mesmo DDD, desde que o nome seja de uma única pessoa na base de leads e não haja outra pessoa com nome tão parecido. '
+     '(2) se o telefone não achar, mesmo e-mail; (3) se nenhum dos dois achar, mesmo nome com o mesmo DDD, comparado palavra por palavra: '
+     'primeiro nome e último sobrenome iguais, todas as palavras do nome mais curto presentes no mais longo (pode faltar sobrenome do meio), '
+     'ignorando acentos e no máximo 1 erro de digitação de uma letra; o nome tem que ser de uma única pessoa na base de leads e não pode haver outra pessoa com nome tão parecido. '
      'Havendo mais de um lead da pessoa, vale o último, preferindo o que tem UTM. A venda vai para a campanha desse lead; sem lead com UTM, vale a UTM do próprio registro; '
      'sem nenhuma das duas, entra em Orgânicos. '
      f"Vendas do SWR ligadas: {nf(sw.get('telefone',0))} pelo telefone, {nf(sw.get('email',0))} pelo e-mail e {nf(sw.get('nome',0))} pelo nome, de {nf(LG['swr_total'])}. "
