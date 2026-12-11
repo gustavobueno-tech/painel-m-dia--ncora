@@ -9,6 +9,7 @@ WORK="$(mktemp -d)"
 cp "$REPO"/pipeline/*.py "$REPO"/pipeline/*.js "$REPO"/pipeline/*.css "$REPO"/pipeline/*.txt "$REPO"/pipeline/*.csv "$REPO"/pipeline/page.html "$WORK"/
 cd "$WORK"
 python3 -c "import python_calamine" 2>/dev/null || pip install -q --break-system-packages python-calamine
+python3 -c "import rapidfuzz" 2>/dev/null || pip install -q --break-system-packages rapidfuzz
 export BI_SRC="$IN"
 python3 load.py && python3 refresh_media.py && python3 match.py && python3 build.py >/dev/null && python3 ckb_est.py
 cp newcon__Base_Newcon.pkl newcon2.pkl

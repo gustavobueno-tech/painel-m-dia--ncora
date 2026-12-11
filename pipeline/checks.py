@@ -41,6 +41,10 @@ try:
     if fl['coluna'] is None: avisos.append(f"Newcon sem a coluna cd_comissionado: não deu para retirar o(s) código(s) {', '.join(fl['codigos'])}")
     else: avisos.append(f"Newcon: {fl['removidas']} linha(s) do cd_comissionado {', '.join(fl['codigos'])} retiradas")
 except FileNotFoundError: pass
+try:
+    LG = json.load(open('ligacao.json'))
+    avisos.append(f"ligação venda→lead: SWR {LG['swr']} | Newcon {LG['newcon']}")
+except FileNotFoundError: pass
 paid = F[F.plataforma != 'Orgânicos']
 print(json.dumps({'fim': F.data.max(), 'investimento': round(float(paid.investimento.sum())), 'leads': int(paid.leads.sum()),
                   'vendas_total': int(F.vendas.sum()), 'vendas_pagas': int(paid.vendas.sum()), 'erros': erros, 'avisos': avisos}, ensure_ascii=False))

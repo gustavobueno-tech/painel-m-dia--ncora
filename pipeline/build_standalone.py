@@ -4,6 +4,17 @@ D=json.load(open('datas.json'))
 fm=lambda x:x[8:10]+'/'+x[5:7]
 h=h.replace('2026-12-04',D['fim']).replace('01/09 a 04/12','01/09 a '+fm(D['fim']))
 h=re.sub(r'<li><b>Datas:</b>.*?</li>','<li><b>Datas:</b> '+D['texto']+'</li>',h,count=1,flags=re.S)
+LG=json.load(open('ligacao.json')); nf=lambda v:f"{int(v):,}".replace(',','.')
+sw=LG['swr']; nc=LG['newcon']
+lig=('<li><b>Vendas atribuídas:</b> a contagem de vendas vem do SWR (coluna total_vendas_realizadas), na data do registro da venda. '
+     'Cada venda é ligada a um lead do SWR cadastrado até 120 dias antes, nesta ordem: (1) mesmo telefone (DDD + número); '
+     '(2) se o telefone não achar, mesmo e-mail; (3) se nenhum dos dois achar, nome parecido (tolera erro de digitação, acento e sobrenome do meio omitido) '
+     'com o mesmo DDD, desde que o nome seja de uma única pessoa na base de leads e não haja outra pessoa com nome tão parecido. '
+     'Havendo mais de um lead da pessoa, vale o último, preferindo o que tem UTM. A venda vai para a campanha desse lead; sem lead com UTM, vale a UTM do próprio registro; '
+     'sem nenhuma das duas, entra em Orgânicos. '
+     f"Vendas do SWR ligadas: {nf(sw.get('telefone',0))} pelo telefone, {nf(sw.get('email',0))} pelo e-mail e {nf(sw.get('nome',0))} pelo nome, de {nf(LG['swr_total'])}. "
+     f"O crédito vendido vem do Newcon (que não tem e-mail), ligado ao lead pelo telefone ({nf(nc.get('telefone',0))} propostas) ou pelo nome ({nf(nc.get('nome',0))}), de {nf(LG['newcon_total'])} propostas.</li>")
+h,k=re.subn(r'<li><b>Vendas atribuídas:</b>.*?</li>',lambda m:lig,h,count=1,flags=re.S); assert k==1
 h=re.sub(r'<meta[^>]*>\n','',h)
 se=h.index('</style>'); style=h[:se].replace('<style>',''); body=h[se+8:]
 scripts=re.findall(r'<script>(.*?)</script>',body,re.S); markup=re.sub(r'<script>.*?</script>','',body,flags=re.S).replace('<div class="bi-eyebrow">','<img class="bi-logo" alt="Âncora Consórcios" src="LOGO"><div class="bi-eyebrow">',1).replace('LOGO',open('logo_uri.txt').read())

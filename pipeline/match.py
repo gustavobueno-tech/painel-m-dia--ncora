@@ -17,7 +17,23 @@ j=j[(j.dt<=j.DT_Contab+pd.Timedelta(days=1))&(j.dt>=j.DT_Contab-pd.Timedelta(day
 j['has_utm']=j.utm_campaign.notna()
 j=j.sort_values(['index','has_utm','dt'])
 att=j.groupby('index').tail(1)   # last touch, preferring utm
+att['criterio']='telefone'
 print('matched sales',len(att), 'with utm',att.has_utm.sum())
+
+# ---- 2º critério (Newcon não tem e-mail): semelhança do nome + mesmo DDD, só para as vendas que o telefone não ligou
+from namematch import norm_nome, liga_por_nome
+s['nm']=s.nome.map(norm_nome)
+s['has_utm_']=s.utm_campaign.fillna('').astype(str).str.strip()!=''
+S=s[['nm','dt','k9','ddd']].assign(has_utm=s.has_utm_)
+ns=n[~n.index.isin(att['index'])]
+rn=liga_por_nome(pd.DataFrame({'qid':ns.index,'nm':ns.NM_PESSOA.map(norm_nome),'dt':ns.DT_Contab,'ddd':ns.ddd}),S)
+if len(rn):
+    x=n.loc[rn.qid].reset_index(); x['sidx']=rn.sidx.values
+    for c in ['ddd','dt','utm_source','utm_campaign','origem','ultima_tag']: x[c+('_s' if c=='ddd' else '')]=s.loc[rn.sidx,c].values
+    x['has_utm']=x.utm_campaign.notna(); x['criterio']='nome'
+    att=pd.concat([att,x[att.columns]],ignore_index=True)
+print('Newcon ligadas por nome',len(rn),'com utm',int(s.loc[rn.sidx,'has_utm_'].sum()) if len(rn) else 0)
+s=s.drop(columns=['has_utm_'])
 att.to_pickle('att.pkl'); s.to_pickle('swr_n.pkl'); n.to_pickle('newcon_n.pkl')
 
 # ---- vendas do SWR (coluna total_vendas_realizadas): liga cada venda a um lead do mesmo telefone
@@ -33,5 +49,29 @@ jj['has_utm']=jj.utm_campaign.fillna('').astype(str).str.strip()!=''
 jj=jj.sort_values(['vidx','has_utm','dt_s'])
 best=jj.groupby('vidx').tail(1).set_index('vidx')
 sv['sidx']=best.sidx.reindex(sv.index); sv['lead_utm']=best.has_utm.reindex(sv.index).fillna(False)
-print('vendas SWR',int(sv.n_vendas.sum()),'ligadas a lead',sv.sidx.notna().sum(),'a lead com UTM',int(sv.lead_utm.sum()))
+sv['criterio']=np.where(sv.sidx.notna(),'telefone','')
+# ---- 2º critério: mesmo e-mail (mesma janela de 120 dias)
+def _em(x):
+    x=str(x).strip().lower() if pd.notna(x) else ''
+    return x if re.match(r'^[^@\s]+@[^@\s]+\.[a-z]{2,}$',x) else ''
+s['em']=s.email.map(_em); sv['em']=sv.email.map(_em)
+sem=sv[sv.sidx.isna()&(sv.em!='')]
+je=sem[['em','dt']].reset_index(names='vidx').merge(s[['em','dt','utm_campaign']].reset_index(names='sidx'),on='em',suffixes=('','_s'))
+je=je[(je.dt_s.dt.normalize()<=je.dt.dt.normalize()+pd.Timedelta(days=1))&(je.dt_s>=je.dt-pd.Timedelta(days=120))]
+je['has_utm']=je.utm_campaign.fillna('').astype(str).str.strip()!=''
+be=je.sort_values(['vidx','has_utm','dt_s']).groupby('vidx').tail(1).set_index('vidx')
+sv.loc[be.index,'sidx']=be.sidx; sv.loc[be.index,'lead_utm']=be.has_utm; sv.loc[be.index,'criterio']='email'
+# ---- 3º critério: semelhança do nome + mesmo DDD
+sem=sv[sv.sidx.isna()]
+S=s[['nm','dt','k9','ddd']].assign(has_utm=s.utm_campaign.fillna('').astype(str).str.strip()!='')
+rv=liga_por_nome(pd.DataFrame({'qid':sem.index,'nm':sem.nome.map(norm_nome),'dt':sem.dt,'ddd':sem.ddd}),S)
+if len(rv):
+    sv.loc[rv.qid,'sidx']=rv.sidx.values; sv.loc[rv.qid,'lead_utm']=S.loc[rv.sidx,'has_utm'].values; sv.loc[rv.qid,'criterio']='nome'
+sv['lead_utm']=sv.lead_utm.astype(bool)
+s=s.drop(columns=['em']); sv=sv.drop(columns=['em'])
+print('vendas SWR',int(sv.n_vendas.sum()),'ligadas a lead',sv.sidx.notna().sum(),'a lead com UTM',int(sv.lead_utm.sum()), sv.criterio.value_counts().to_dict())
+import json
+json.dump({'newcon':att.criterio.value_counts().to_dict(),'newcon_total':int(len(n)),
+           'swr':{k:int(v) for k,v in sv[sv.criterio!=''].groupby('criterio').n_vendas.sum().items()},'swr_total':int(sv.n_vendas.sum())},
+          open('ligacao.json','w'),ensure_ascii=False)
 sv.to_pickle('att_swr.pkl')
